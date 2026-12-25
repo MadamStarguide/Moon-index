@@ -10,24 +10,46 @@
 | Diviner temperature, GCP | [PDS Geosciences](https://pds-geosciences.wustl.edu/lro/urn-nasa-pds-lro_diviner_derived1/data_derived_gcp/) | 18 files, 2.8 GB | Public domain (PDS) | In use |
 | Lunar Prospector iron, half degree | [PDS Geosciences special products](https://pds-geosciences.wustl.edu/missions/lunarp/reduced_special.html) | 14 MB | Free download, cite authors; not a peer-reviewed archive | In use |
 | Lunar Prospector oxides with uncertainty | [PDS Geosciences](https://pds-geosciences.wustl.edu/missions/lunarp/grs_elem_abundance.html) | 10 MB | Public domain (PDS) | In use |
-| Chang'e-2 microwave maps, 37 GHz | [PDS Geosciences](https://pds-geosciences.wustl.edu/missions/chang'e/index.htm), a US site | 2 files used, 3.9 GB; the full set is 24 files, about 35 GB | Public domain (PDS). The same team's [Zenodo copy](https://doi.org/10.5281/zenodo.10579014) is CC BY 4.0. Credit St. Clair, Brown, Feng, Million, Siegler, and CNSA and NAOC | In use |
+| Chang'e-2 microwave maps | [PDS Geosciences](https://pds-geosciences.wustl.edu/missions/chang'e/index.htm), a US site | 5 files used, about 12 GB; the full set is 24 files, about 35 GB | Public domain (PDS). The same team's [Zenodo copy](https://doi.org/10.5281/zenodo.10579014) is CC BY 4.0. Credit St. Clair, Brown, Feng, Million, Siegler, and CNSA and NAOC | In use |
 | Kaguya iron map (Lemelin et al.) | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/kaguya_lunar_multiband_imager_mi_derived_feo_weight_percent_50n50s_512ppd_59mpp), a US site | 41 GB; we read about 1.5% of it | JAXA data policy: free, commercial use allowed, compatible with CC BY 4.0. Credit ©JAXA/SELENE and say what was changed | In use |
 | Place names | [IAU / USGS Gazetteer](https://planetarynames.wr.usgs.gov/) | 24 MB | Public domain. Credit IAU and USGS | In use |
 | Landing sites | [NASA NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html) | Small table | US government work; credit NASA | In use |
-| Moon Mineralogy Mapper (M3) | NASA PDS | Not checked yet | Not checked yet | Later |
 
 ## Other countries
 
-Madam confirmed on 25 December 2026 that this is a non-commercial, open-source project that will go on GitHub. That matters because putting data files in a public repository is sharing copies of them, not just using them.
+Madam confirmed on 25 December 2026 that this is a non-commercial, open-source project that will go on GitHub. Putting data files in a public repository is sharing copies of them, not just using them, so the terms below are read that way.
 
-| Country | What they hold | Terms | Can it go in this project? |
-|---|---|---|---|
-| Japan (JAXA) | More Kaguya data, including maps of ten elements | [Free, commercial use allowed, compatible with CC BY 4.0](https://www.isas.jaxa.jp/en/researchers/data-policy/), credit required, no registration mentioned | Yes, once Madam approves downloading from JAXA's site |
-| Europe (ESA) | SMART-1 camera, infrared and X-ray data | [CC BY-NC 3.0 IGO](https://cosmos.esa.int/web/esdc/terms-and-conditions): free to use and share with credit, not commercially | Yes, once Madam approves downloading from ESA's site. Keep it in its own folder with its own license notice, and remove it from any commercial use |
-| India (ISRO) | Chandrayaan-2 and 3 | [Free for non-profit scientific use](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml), but users may not copy the data without ISRO's permission | Not on GitHub without written permission from ISRO |
-| South Korea (KASI, KARI) | Danuri gamma-ray data | [Site says all rights reserved](https://pda.kasi.re.kr/kgrs.php?lang=en); no license found | Not without written permission |
+| Country | On the page | Source | Terms | Status |
+|---|---|---|---|---|
+| Japan | Feldspar layer and mineral shares | Kaguya mineral maps, [USGS](https://astrogeology.usgs.gov/search/map/moon_selene_kaguya_mi_derived_submicroscopic_metallic_iron_mosaic_59m) | [JAXA data policy](https://www.isas.jaxa.jp/en/researchers/data-policy/): free, commercial use allowed. Credit ©JAXA/SELENE | In use |
+| Japan | Rank of aluminum, magnesium and thorium | Kaguya gamma-ray counts, [JAXA DARTS](https://data.darts.isas.jaxa.jp/pub/pds3/sln-l-grs-5-gamma-ray-map-v1.0/). Madam approved the download on 25 December 2026 | Same. Credit ISAS/JAXA | In use |
+| Japan | 10 m photos near Apollo 11, 12, 14 and 15 | Kaguya Terrain Camera, [USGS](https://stac.astrogeology.usgs.gov/docs/data/moon/kaguyatc) | Same | In use |
+| Japan and US | Magnetic field layer | Tsunakawa et al. 2015 coefficients, [Zenodo 13352680](https://zenodo.org/records/13352680) | CC BY 4.0 | In use |
+| India | Water layer, near side | NASA's M3 on Chandrayaan-1, Li et al. 2023, [USGS PDS archive](https://astrogeology.usgs.gov/search/map/lunar_m3_water_map_pds4_archive), 34 GB, sampled | No access limits; cite the authors. Stated uncertainty 20% | In use |
+| India | Rank of aluminum | Chandrayaan-2 CLASS X-ray line ratios by R. Kumar, [Zenodo 16726151](https://zenodo.org/records/16726151) | CC0 | In use |
+| China | Titanium layer and five oxides | Zhang et al. 2023, Zenodo [TiO₂](https://zenodo.org/records/7264329), [FeO](https://zenodo.org/records/7263426), [Al₂O₃](https://zenodo.org/records/7263319), [MgO](https://zenodo.org/records/7263593), [CaO](https://zenodo.org/records/7263325), 49 GB each, sampled | CC BY 4.0, and credit ©JAXA/SELENE for the photos behind them | In use |
+| China | Temperature below the surface at four frequencies | Chang'e-2, [NASA PDS](https://pds-geosciences.wustl.edu/missions/chang'e/index.htm) | Public domain | In use |
+| South Korea | Danuri magnetic readings in five areas | Kim, Lee and von Frese, [Figshare 28031462](https://doi.org/10.6084/m9.figshare.28031462.v2) | **No license stated** | On the private page only. Not in this repository |
+| Europe | Links to SMART-1 photos of 17 places | [ESA Science Portal](https://sci.esa.int/web/smart-1) | ©ESA. We link and copy nothing | In use |
 
-NASA instruments that flew on Indian and Korean spacecraft (M3 and Mini-RF on Chandrayaan-1, ShadowCam on Danuri) are in the PDS and can be used.
+## Before this goes public
+
+| Who | What to ask or do | Needed? |
+|---|---|---|
+| H. Kim, M. Lee and R. R. B. von Frese | Permission to share the Danuri readings, or leave out `site/data/ask-first/` | **Yes** |
+| ESA | SMART-1 data is [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/esdc/terms-and-conditions). If its photos are added, keep them in their own folder with that license, and take them out of anything sold | Only if added |
+| ISRO | [Chandrayaan-2 and 3 files](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml) may not be copied without permission. None are used | Only if added |
+| KASI | [Danuri gamma-ray maps](https://pda.kasi.re.kr/kgrs.php?lang=en) say all rights reserved. None are used | Only if added |
+| Everyone else in the tables above | Keep the credits on the page | No permission needed |
+
+## Checks on the other countries' maps
+
+- **Element ranks.** Japan's counts and India's ratios are not amounts. We smooth each map over about 250 km and compare its order across the Moon with NASA's Lunar Prospector. Correlations: Japan's thorium 0.88, aluminum 0.61 and magnesium 0.54; India's aluminum 0.61. Left out because they do not follow NASA's order: calcium, titanium, and India's magnesium (0.34).
+- **Magnetic field.** The calculated map peaks at Gerasimovich (471 nT) and is strong at Reiner Gamma and Descartes, which are known magnetic places. Danuri's readings, about 100 km up, have a median of 0.64 nT against 0.39 nT from the calculated field at the same height, and follow it only loosely (correlation 0.31).
+- **Minerals.** We fill narrow vertical strips that jump away from the cells beside them (5.5% of the feldspar map), then blend each cell with its neighbors. Faint stripes remain.
+- **Water.** We drop everything beyond 80° latitude, where the readings sit on a constant floor. Cells with no reading stay blank.
+- **China's rock chemistry.** Averaged to NASA's two-degree areas, 88% of the titanium, 78% of the iron, 91% of the aluminum, 93% of the magnesium and 89% of the calcium values are within twice NASA's stated uncertainty. NASA's magnesium and calcium are noisy, so those two maps match only loosely in pattern (correlations 0.32 and 0.19). Against soil iron from 11 landing sites, the error (root mean square) is 1.7 wt% FeO. That is not an independent test, because the team fitted the map to returned samples.
+- **Iron layer.** China's iron map is shown in the panel but not averaged into the layer, because it starts from the same Kaguya photos as Japan's.
 
 PDS terms: "Data sets archived in the PDS are in the public domain" ([PDS Geosciences FAQ](https://pds-geosciences.wustl.edu/faq.html)).
 

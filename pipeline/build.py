@@ -101,12 +101,12 @@ def iron():
     save16("feo.png", np.maximum(g, 0) * 100)
     t = np.loadtxt(RAW / "lpgrs_2deg.tab", )
     E = lambda i: 16 + sum(9 - k for k in range(i))  # diagonal of the packed upper-triangle error matrix
-    assert t.shape == (11306, 61) and all((t[:, E(i)] > 0).all() for i in (1, 4, 5)), "unexpected error matrix"
+    assert t.shape == (11306, 61) and all((t[:, E(i)] > 0).all() for i in (0, 1, 3, 4, 5)), "unexpected error matrix"
     with open(OUT / "lp2deg.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow("lat0 lat1 lon0 lon1 feo feo_sd tio2 tio2_sd al2o3 al2o3_sd".split())
+        w = csv.writer(f); w.writerow("lat0 lat1 lon0 lon1 feo feo_sd tio2 tio2_sd al2o3 al2o3_sd mgo mgo_sd cao cao_sd".split())
         for r in t:
             v = lambda col, i: (round(r[col] * 100, 2), round(max(r[E(i)], 0) ** .5 * 100, 2))
-            w.writerow([*(round(x, 3) for x in r[1:5]), *v(12, 5), *v(11, 4), *v(8, 1)])
+            w.writerow([*(round(x, 3) for x in r[1:5]), *v(12, 5), *v(11, 4), *v(8, 1), *v(7, 0), *v(10, 3)])
     return dict(feo_hd=[float(g.min()), float(g.max())], lp_rows=len(t), lp_feo=[float(t[:, 12].min()), float(t[:, 12].max())])
 
 
