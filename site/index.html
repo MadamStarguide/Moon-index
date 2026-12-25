@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Moon Index</title>
-<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature and iron map layers from NASA data. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
+<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature and iron map layers from NASA data and every Moon landing marked. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -10,7 +10,7 @@
 <header>
   <div class="eyebrow">Gemini Kinetics · first version · NASA data</div>
   <h1>Moon Index</h1>
-  <p class="lede">What is it like at any spot on the Moon, and how would you recreate it in a test chamber? Click the globe to find out.</p>
+  <p class="lede">What is it like at any spot on the Moon, and how would you recreate it in a test chamber? Click the globe or a landing site to find out.</p>
 </header>
 
 <section class="eye" aria-label="Moon explorer">
@@ -20,12 +20,17 @@
     <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br bx"></i>
     <div id="load" role="status">Loading the Moon…</div>
     <div class="top hud"><span class="brand">Moon view</span><span class="panel telem" id="telem"></span></div>
-    <div class="left hud panel">
+    <div class="left hud panel" id="panel">
       <div class="grp" role="group" aria-label="Data layers"><div class="h">Color the Moon by</div>
         <button class="tog" data-layer="height" aria-pressed="false">Height <span class="tag m">measured</span></button>
         <button class="tog" data-layer="temp" aria-pressed="false">Temperature <span class="tag m">measured</span></button>
         <button class="tog" data-layer="iron" aria-pressed="false">Iron <span class="tag m">measured</span></button>
         <div id="key" hidden><canvas id="bar" width="180" height="8"></canvas><div class="lbl" id="ticks"></div><p id="keynote"></p></div>
+      </div>
+      <div class="grp" role="group" aria-label="Moon landings"><div class="h">Places</div>
+        <button class="tog" id="tSites" aria-pressed="true">Moon landings</button>
+        <div id="siteKey"><div id="nations"></div><p>Diamonds had a crew. Dots were robots. A dashed dot is an uncertain position.</p>
+        <select id="pickSite" aria-label="Go to a landing"><option value="">Go to a landing…</option></select></div>
       </div>
       <div class="grp" role="group" aria-label="View"><div class="h">View</div>
         <button class="tog" id="tPhoto" aria-pressed="true">Photo <span class="tag m">measured</span></button>
