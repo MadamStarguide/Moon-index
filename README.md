@@ -11,4 +11,5 @@ One interactive page showing the whole Moon in 3D. Turn data layers on and off, 
 - `pipeline/papers_fetch.py` and `pipeline/papers.py` download paper records from OpenAlex and match them to places by title.
 - `pipeline/photo_tiles.py` cuts the zoom-in photo tiles. Run it after `papers.py`.
 - `pipeline/pole_tiles.py` makes the shaded views of the poles from NASA's polar height maps.
+- `pipeline/apollo.py` makes the close-ups of the six Apollo sites from NASA and Kaguya photos. It needs `rasterio` and `opencv-python-headless`. Run it after `photo_tiles.py`.
 - `DATASETS.md` lists each dataset, its size and its terms of use.
