@@ -15,6 +15,20 @@
 | Place names | [IAU / USGS Gazetteer](https://planetarynames.wr.usgs.gov/) | 24 MB | Public domain. Credit IAU and USGS | In use |
 | Landing sites | [NASA NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html) | Small table | US government work; credit NASA | In use |
 
+## Paths and tracks
+
+| Data | Where | Terms | Status |
+|---|---|---|---|
+| Footpaths, Apollo 11, 12 and 14 | LROC mission shapefiles, [NASA PDS](https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_APOLLO_11), Gonzales et al. 2019 | Public domain (PDS) | In use |
+| Drives, Apollo 17 | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_apollo_17_lroc_nac_landing_site_orthomosaic_50cm), Haase et al. 2019 | Free to use; cite the authors | In use |
+| Drives, Apollo 15 and 16 | Mission maps in the soil mechanics archives, [PDS Geosciences](https://pds-geosciences.wustl.edu/lunar/urn-nasa-pds-a15lsrp_soil_mechanics/document/) | Public domain (PDS) | Traced; estimated |
+| Yutu's path | [Ling et al. 2015](https://doi.org/10.1038/ncomms9880), figure 1d | CC BY 4.0 | Traced; estimated |
+| Yutu-2's path | Roncoroni et al. 2024, [Figshare 23723925](https://doi.org/10.6084/m9.figshare.23723925) | **No license stated** | On the private page only. Not in this repository |
+| Lunokhod 2's route | [Karachevtseva et al. 2017](https://doi.org/10.1016/j.icarus.2016.05.021), tables 6 and 7. Madam approved reading this one paper on a Russian institute's site on 25 December 2026 | Copyrighted paper. We use only positions, dates and length | In use; the lines between places are estimated |
+| Landers, parked rovers and equipment | [LROC coordinates, 2016](https://lroc.im-ldi.com/images/938), Wagner et al. 2017 | NASA-funded; positions only | In use |
+| Close-ups where robots drove | LRO Narrow Angle Camera photo maps, [NASA PDS](https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_CHANGE4) | Public domain (PDS) | In use |
+| Pragyan's path | [Stooke 2025](https://www.hou.usra.edu/meetings/lpsc2025/pdf/1025.pdf) | No open license | Described in words, not drawn |
+
 ## Other countries
 
 Madam confirmed on 25 December 2026 that this is a non-commercial, open-source project that will go on GitHub. Putting data files in a public repository is sharing copies of them, not just using them, so the terms below are read that way.
@@ -37,6 +51,7 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 | Who | What to ask or do | Needed? |
 |---|---|---|
 | H. Kim, M. Lee and R. R. B. von Frese | Permission to share the Danuri readings, or leave out `site/data/ask-first/` | **Yes** |
+| A. Roncoroni and co-authors | Permission to share Yutu-2's path, or leave out `site/data/ask-first/` | **Yes** |
 | ESA | SMART-1 data is [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/esdc/terms-and-conditions). If its photos are added, keep them in their own folder with that license, and take them out of anything sold | Only if added |
 | ISRO | [Chandrayaan-2 and 3 files](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml) may not be copied without permission. None are used | Only if added |
 | KASI | [Danuri gamma-ray maps](https://pda.kasi.re.kr/kgrs.php?lang=en) say all rights reserved. None are used | Only if added |
@@ -50,6 +65,15 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 - **Water.** We drop everything beyond 80° latitude, where the readings sit on a constant floor. Cells with no reading stay blank.
 - **China's rock chemistry.** Averaged to NASA's two-degree areas, 88% of the titanium, 78% of the iron, 91% of the aluminum, 93% of the magnesium and 89% of the calcium values are within twice NASA's stated uncertainty. NASA's magnesium and calcium are noisy, so those two maps match only loosely in pattern (correlations 0.32 and 0.19). Against soil iron from 11 landing sites, the error (root mean square) is 1.7 wt% FeO. That is not an independent test, because the team fitted the map to returned samples.
 - **Iron layer.** China's iron map is shown in the panel but not averaged into the layer, because it starts from the same Kaguya photos as Japan's.
+
+## Checks on the paths
+
+- **Apollo 11 and 14.** The footpaths lie on the trails visible in the 2011 photos.
+- **Apollo 17.** Near the lander the drives are up to 25 m off the visible tracks.
+- **Apollo 15 and 16.** Known places on the printed maps fell 9 to 48 m from where the photos show them. We then bent the traced lines to fit, so between those places the error is not known.
+- **Yutu.** Our line is 121 m long against a published 115 m. In NASA's photo the parked rover's shadow falls within 1 m of its end.
+- **Lunokhod 2.** Straight lines between the known places add up to 28.1 km, against 39.1 km really driven.
+- **Luna 21.** We could not pick out the lander for certain, so its photo has not been moved to fit. The photo maps at the other three robot sites were 4 to 57 m off.
 
 PDS terms: "Data sets archived in the PDS are in the public domain" ([PDS Geosciences FAQ](https://pds-geosciences.wustl.edu/faq.html)).
 

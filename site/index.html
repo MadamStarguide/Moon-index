@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Moon Index</title>
-<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature, iron, titanium, feldspar, water and magnetic field layers from NASA, Japanese, Chinese, Indian, South Korean and European missions, every Moon landing marked, and a menu of named craters, ridges and seas. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
+<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature, iron, titanium, feldspar, water and magnetic field layers from NASA, Japanese, Chinese, Indian, South Korean and European missions, every Moon landing marked, the astronauts' footpaths and rover drives drawn on close-up photos, and a menu of named craters, ridges and seas. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -16,6 +16,7 @@
 <section class="eye" aria-label="Moon explorer">
   <div class="stage" id="stage">
     <canvas id="gl" tabindex="0" aria-label="3D Moon. Drag or use the arrow keys to turn, scroll, pinch or plus and minus to zoom, click a spot to read it."></canvas>
+    <canvas id="trail" aria-hidden="true"></canvas>
     <div id="names" aria-hidden="true"></div><div id="pin" aria-hidden="true" hidden></div>
     <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br bx"></i>
     <div id="load" role="status">Loading the Moon…</div>
@@ -33,6 +34,8 @@
       </div>
       <div class="grp" role="group" aria-label="Places"><div class="h">Places</div>
         <button class="tog" id="tSites" aria-pressed="true">Moon landings</button>
+        <button class="tog" id="tTrail" aria-pressed="true">Paths and tracks <span class="tag o">modeled</span></button>
+        <p id="trailnote">Where people walked and drove, and where robots drove. Zoom in to a landing. Dashed lines are <span class="tag e">estimated</span></p>
         <button class="tog" id="tNames" aria-pressed="true">Crater and ridge names</button>
         <label for="pickKind">Go to</label>
         <select id="pickKind" aria-label="Kind of place"></select>
@@ -66,8 +69,8 @@
   <h2>How sure is each number?</h2>
   <div class="trio">
     <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, NASA's readings of iron, titanium, aluminum, magnesium and calcium, and South Korea's magnetic readings.</p></div>
-    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Iron averaged from NASA's measured map and Japan's, which is worked out from the color of the surface. China's rock chemistry, Japan's minerals, the water map and the magnetic field at the surface are also calculated from what an orbiter saw or felt.</p></div>
-    <div><span class="tag e">estimated</span><p>Our judgment from the measurements. Ground type and closest simulant. Check these against samples before you rely on them.</p></div>
+    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Iron averaged from NASA's measured map and Japan's, which is worked out from the color of the surface. China's rock chemistry, Japan's minerals, the water map and the magnetic field at the surface are also calculated from what an orbiter saw or felt. Footpaths and drives with solid lines were rebuilt by science teams from photos, film and radio logs.</p></div>
+    <div><span class="tag e">estimated</span><p>Our judgment from the measurements. Ground type and closest simulant. Drives with dashed lines, which we traced from printed maps or joined up between known stops. Check these against samples before you rely on them.</p></div>
   </div>
 </section>
 
@@ -79,7 +82,8 @@
   <ul class="cav">
     <li>Height is averaged over about 4 km and slope is measured across about 4 km. A lander-sized patch can be much steeper or rougher.</li>
     <li>Temperatures are averages over cells about 15 km wide at the equator, from 2009 to 2015. Shadows, boulders and small craters inside a cell can be far hotter or colder. Near the poles, seasons are mixed together.</li>
-    <li>The photo sharpens as you zoom in, to about 25 to 56 cm per pixel at the six Apollo sites, 100 m at other landing sites and well-studied places, and 667 m elsewhere. Beyond about 72° north and south you see NASA's height map shaded as if lit from the upper left, at up to 40 m per pixel, because real photos there are mostly shadow. Fine straight lines near the poles are gaps between the laser's tracks. Temperature and iron do not sharpen, because their instruments saw areas from 15 to 150 km wide.</li>
+    <li>The photo sharpens as you zoom in, to about 25 to 56 cm per pixel at the six Apollo sites, about 1 m where robot rovers drove at Luna 17, Luna 21, Chang'e 3 and Chang'e 4, 100 m at other landing sites and well-studied places, and 667 m elsewhere. Beyond about 72° north and south you see NASA's height map shaded as if lit from the upper left, at up to 40 m per pixel, because real photos there are mostly shadow. Fine straight lines near the poles are gaps between the laser's tracks. Temperature and iron do not sharpen, because their instruments saw areas from 15 to 150 km wide.</li>
+    <li>Footpaths at Apollo 11, 12 and 14 line up with the trails in the photos to within a few meters. Near the Apollo 17 lander, the drives sit up to about 25 m from the tracks in the photo. The dashed Apollo 15 and 16 drives can be 50 to 100 m off between stops. Lines for the rover missions show only the driving, not the walking at each stop.</li>
     <li>Iron and titanium values with an uncertainty describe an area about 150 km across. The iron map is finer but still blurs sharp boundaries. Against 11 returned samples, its typical error is about 3 wt%.</li>
     <li>Ground type uses our own cut-offs on iron: under 8 wt% FeO is highlands, 8 to 13 is mixed, above 13 is mare.</li>
     <li>China's Chang'e-2 temperatures come from below the surface and NASA's from the surface itself, so we never average them. The temperature map shows NASA's readings, and uses China's only to estimate the hours NASA missed.</li>

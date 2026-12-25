@@ -53,6 +53,14 @@ const PD = "Public domain (NASA PDS)", SRC = [
  ["Photo","LROC Wide Angle Camera color mosaic, in the CGI Moon Kit. Credit: NASA's Scientific Visualization Studio; NASA/GSFC/Arizona State University","https://svs.gsfc.nasa.gov/4720","4,096 px wide, about 2.7 km per pixel. Gives the color. Tuned for looks, not for measurement","NASA media: generally no US copyright; credit NASA, imply no endorsement"],
  ["Close-up photo","LROC Wide Angle Camera global morphology mosaic, 100 m, June 2013. Wagner, Speyerer, Robinson and the LROC Team 2015, Arizona State University, hosted by USGS","https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m","667 m per pixel everywhere, and the full 100 m at landing sites and well-studied places. Black and white; we add the color from the photo above and even out the brightness","Public domain; cite the authors"],
  ["Apollo close-ups","LRO Narrow Angle Camera: low-pass photos M175124932R, M168353795R, M168319885L, M175252641R, M175179080L and M168000580R, and photo maps of each site. NASA/GSFC/Arizona State University","https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-2-EDR-V1.0/M175124932RE","The innermost 1 km. Each pixel covers about 25 cm across the flight path and 56 cm along it. Around that, photo maps at 0.5 to 1.2 m per pixel. We matched the low-pass photos to the maps feature by feature, to within about 1 m, and evened out the brightness","Public domain (NASA PDS)"],
+ ["Close-ups where robots drove","LRO Narrow Angle Camera photo maps of Luna 17, Luna 21, Chang'e 3 and Chang'e 4. NASA/GSFC/Arizona State University","https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_CHANGE4","1 to 1.6 m per pixel in the middle 4 km, and 7.5 m around that. Moved so that the lander sits at its listed position, except Luna 21, where we could not pick it out for certain","Public domain (NASA PDS)"],
+ ["Footpaths, Apollo 11, 12 and 14","LROC mission shapefiles: Gonzales et al. 2019, Lunar and Planetary Science Conference 50, 3089. NASA/GSFC/Arizona State University","https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_APOLLO_11","Rebuilt from film, photos, the radio log and orbiter photos, with a time and a note for every position. We put names in place of job titles and spelled out abbreviations","Public domain (NASA PDS)"],
+ ["Drives, Apollo 17","Haase et al. 2019, Earth and Space Science 6, 59–95. Hosted by USGS","https://astrogeology.usgs.gov/search/map/moon_apollo_17_lroc_nac_landing_site_orthomosaic_50cm","Three drives and nine stops, placed from the lander","Free to use; cite the authors"],
+ ["Drives, Apollo 15 and 16","Mission maps and station photos in the Apollo soil mechanics archives, NASA PDS Geosciences Node","https://pds-geosciences.wustl.edu/lunar/urn-nasa-pds-a15lsrp_soil_mechanics/document/","We traced the routes and copied no maps. Known places on the maps fell within 10 to 50 m of where the photos show them, and we then bent the lines to fit","Public domain (NASA PDS)"],
+ ["Yutu's path","Ling et al. 2015, Nature Communications 6, 8880, figure 1d","https://doi.org/10.1038/ncomms9880","Traced by us. Our line measures 121 m against a published 115 m","CC BY 4.0"],
+ ["Yutu-2's path","Roncoroni et al. 2024, Scientific Data 11, 118","https://doi.org/10.6084/m9.figshare.23723925","Rover positions from January 2019 to March 2023. We evened out steps of a few centimeters","No license stated on the file. Private use only until the authors agree"],
+ ["Lunokhod 2's route","Karachevtseva et al. 2017, Icarus 283, 104–121","https://doi.org/10.1016/j.icarus.2016.05.021","21 dated places and four overnight stops, good to about 2 m. We drew the straight lines between them. Length from the same paper","Copyrighted paper; we use only positions, dates and length"],
+ ["Rover stopping places","Coordinates of Lunar Anthropogenic Targets, LROC, July 2016. Wagner et al. 2017, Icarus 283, 92–103","https://lroc.im-ldi.com/images/938","Lander, parked rover and equipment positions, good to 0.5 to 13 m","NASA-funded; positions only"],
  ["Photo around Apollo 11, 12, 14 and 15","Kaguya Terrain Camera, hosted by USGS. ©JAXA/SELENE","https://stac.astrogeology.usgs.gov/docs/data/moon/kaguyatc","4 to 10 m per pixel, out to about 15 km from the lander. Lined up with NASA's 100 m photo to within about 40 m","Free to use with credit to JAXA/SELENE"],
  ["Height, slope","LRO Lunar Orbiter Laser Altimeter (LOLA) gridded map LDEM_16, version 3.1. D. E. Smith and the LOLA team, NASA/GSFC and MIT","https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/","About 1.9 km source grid, and 240, 80 and 40 m grids for shading above 60° latitude. Zero is a sphere of 1,737.4 km radius",PD],
  ["Temperature","LRO Diviner Global Cumulative Product, bolometric temperature. Williams et al. 2017, Icarus 283, 300–325","https://doi.org/10.1016/j.icarus.2016.08.012","Half-degree cells, quarter-hour local time averaged to one hour, July 2009 to April 2015",PD],
@@ -98,7 +106,7 @@ const cell = (g, lat, lon, rows = g.h) => Math.min(rows - 1, Math.floor((90 - la
 const at = (g, lat, lon) => g.d[cell(g, lat, lon)];
 
 /* ---- state ---- */
-const G = {}, S = { lat: .67416, lon: 23.47314, site: null, place: null, hover: null, sub: 23.47, layer: null, cam: { lat: 8, lon: 12, d: 3.4 }, on: { photo: true, sun: false, relief: true, names: true, sites: true }, lim: { lo: 100, hi: 400 } };
+const G = {}, S = { lat: .67416, lon: 23.47314, site: null, place: null, hover: null, sub: 23.47, layer: null, cam: { lat: 8, lon: 12, d: 3.4 }, on: { photo: true, sun: false, relief: true, names: true, sites: true, trail: true }, lim: { lo: 100, hi: 400 } };
 try { const l = JSON.parse(localStorage.moonLim || "0"); if (l && isFinite(l.lo) && isFinite(l.hi)) S.lim = l; } catch {}
 const hourAt = lon => mod(12 + (lon - S.sub) / 15, 24);
 function tempAt(lat, lon, h) { const g = G.temp; if (!g) return null; const i = cell(g, lat, lon, 360), a = Math.floor(h) % 24, f = h - Math.floor(h), n = 360 * 720; const x = g.d[a * n + i], y = g.d[(a + 1) % 24 * n + i]; return x && y ? (x * (1 - f) + y * f) / 10 : null; }
@@ -163,7 +171,8 @@ function closeup() {
   g.clearRect(0, 0, N, N); g.imageSmoothingQuality = "high"; for (const [n, a, b, step] of ready) { const x0 = Math.floor((a - west) / dLon * N), x1 = Math.ceil((a + step - west) / dLon * N), y0 = Math.floor((top - b) / (top - low) * N), y1 = Math.ceil((top - b + step) / (top - low) * N); g.drawImage(tile(n), x0, y0, x1 - x0, y1 - y0); }
   u.box.value.set((west + 180) / 360, (low + 90) / 180, dLon / 360, (top - low) / 180); u.xOn.value = 1; X.tex.needsUpdate = true; draw(); scale();
 }
-function scale() { const q = siteNear(), i = q?.s.nest && S.on.photo ? NEST.findLastIndex((n, i) => q.s.nest[i]?.visible && q.m < n[1]) : -1; if (i >= 0) { const id = CLOSE[q.s.n][0]; $("sharp").textContent = `Photo: ${NEST[i][4]} per pixel, ${i || id > 15 ? "NASA" : "Japan"}${i === 2 ? `, ${CLOSE[q.s.n][1].split(" ").slice(1).join(" ")}` : ""}`; return; }
+function scale() { const q = siteNear(), i = q?.s.nest && S.on.photo ? NEST.findLastIndex((n, i) => q.s.nest[i]?.visible && q.m < n[1]) : -1; if (i >= 0 && isNaN(CLOSE[q.s.n][0])) { $("sharp").textContent = `Photo: ${i ? CLOSE[q.s.n][2] : NEST[i][4]} per pixel, NASA`; return; }
+  if (i >= 0) { const id = CLOSE[q.s.n][0]; $("sharp").textContent = `Photo: ${NEST[i][4]} per pixel, ${i || id > 15 ? "NASA" : "Japan"}${i === 2 ? `, ${CLOSE[q.s.n][1].split(" ").slice(1).join(" ")}` : ""}`; return; }
   const { lat, lon } = S.cam, polar = Math.abs(lat) > 72, best = mat.uniforms.xOn.value < .5 || polar ? 2670 : density() > 50 && sharpAt(lat, lon) ? 100 : 667; $("sharp").textContent = polar && poleM ? `Shaded height: ${poleM} m per pixel` : S.on.photo ? `Photo: ${best < 1000 ? best + " m" : "2.7 km"} per pixel` : ""; }
 /* ---- landing sites seen from a few hundred metres up (pipeline/apollo.py) ----
    Each site has three nested squares, drawn on their own curved patches around the lander. Their corners are worked out relative to the lander,
@@ -174,7 +183,8 @@ const CLOSE = {
   "Apollo 14": [14, "18 August 2011", 25, "The bright spot in the middle is the base of the lunar module. The thin dark lines are footpaths and the tracks of the cart the crew pulled."],
   "Apollo 15": [15, "6 November 2011", 25, "The bright spot in the middle is the base of the lunar module. The thin dark lines are footpaths and rover tracks."],
   "Apollo 16": [16, "6 November 2011", 24, "The bright spot in the middle is the base of the lunar module. The thin dark lines are footpaths and rover tracks."],
-  "Apollo 17": [17, "14 August 2011", 22, "The bright spot in the middle is the base of the lunar module. The thin dark lines are footpaths and rover tracks."] };
+  "Apollo 17": [17, "14 August 2011", 22, "The bright spot in the middle is the base of the lunar module. The thin dark lines are footpaths and rover tracks."],
+  "Luna 17": ["luna17", "", "1 m"], "Luna 21": ["luna21", "", "1.5 m"], "Chang'e 3": ["change3", "", "1.6 m"], "Chang'e 4": ["change4", "", "1.4 m"] }; // robots: two squares only, and the sharpness of the inner one
 const MOON = 1737400, NEST = [[3, 15360, 40, 120e3, "7.5 m"], [2, 2048, 8, 16e3, "1 m"], [1, 512, 8, 6e3, "25 to 56 cm"]]; // file, half width in metres, grid, shown below this height, sharpness
 const pfrag = `precision highp float;varying vec2 vu,vg;uniform sampler2D tP,tC,tD;uniform float data,sunOn,photo;uniform vec3 sun,eye,here;
 void main(){float t=texture2D(tP,vu).r;vec2 e=min(vu,1.-vu);float a=photo*smoothstep(0.,.05,min(e.x,e.y));vec3 b=texture2D(tC,vg).rgb;float l=max(dot(b,vec3(.299,.587,.114)),.03);
@@ -195,7 +205,7 @@ function nests() { // load what the view needs, show what has loaded, and drop s
   const q = siteNear(), up = (S.cam.d - 1) * MOON; for (const s of SITES) if (s.nest) { const on = q?.s === s; s.nest.forEach((m, i) => { if (m) m.visible = on && S.on.photo && up < NEST[i][3] && !!m.material.uniforms.tP.value; }); if (!on && up < 3e5) { for (const m of s.nest) if (m) { scene.remove(m); m.material.uniforms.tP.value?.dispose(); m.geometry.dispose(); m.material.dispose(); } s.nest = null; } }
   return q;
 }
-function warm() { const q = siteNear(), up = (S.cam.d - 1) * MOON; if (!q || !S.on.photo) return; NEST.forEach((n, i) => { if (up < n[3] && !(q.s.nest ||= [])[i]) q.s.nest[i] = nest(q.s, i); }); }
+function warm() { const q = siteNear(), up = (S.cam.d - 1) * MOON; if (!q || !S.on.photo) return; NEST.forEach((n, i) => { if (up < n[3] && !(i === 2 && isNaN(CLOSE[q.s.n][0])) && !(q.s.nest ||= [])[i]) q.s.nest[i] = nest(q.s, i); }); }
 function draw() { if (!queued) { queued = true; requestAnimationFrame(render); } }
 function project(v, w, h) { if (v.dot(cam.position) < 1 + Math.min(.02, (S.cam.d - 1) * .57)) return null; const q = v.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; }
 function render() {
@@ -208,6 +218,7 @@ function render() {
   const pb = $("panel").offsetTop + $("panel").offsetHeight, boxes = [], hit = (x, y, hw) => boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 16), first = s => (s === S.site) * 4 + (s === S.hover) * 2 + s.crew;
   for (const s of SITES) { s.xy = S.on.sites ? project(s.v, w, h) : null; if (s.xy && wide && s.xy[0] < PANEL && s.xy[1] < pb) s.xy = null; s.el.hidden = !s.xy || s === low; if (s.xy) { s.el.style.transform = `translate(${s.xy[0]}px,${s.xy[1]}px)`; boxes.push([s.xy[0], s.xy[1], 6]); } }
   for (const s of [...SITES].sort((a, b) => first(b) - first(a))) { s.lb.hidden = true; if (!s.xy) continue; const hw = s.n.length * 3.3 + 5, side = [1, -1].find(k => { const x = s.xy[0] + k * (hw + 11); return x - hw > 0 && x + hw < w && !hit(x, s.xy[1], hw); }) ?? (first(s) > 1 ? 1 : 0); if (!side) continue; const x = s.xy[0] + side * (hw + (s === low ? 34 : 11)); boxes.push([x, s.xy[1], hw]); s.lb.hidden = false; s.lb.style.transform = `translate(${x}px,${s.xy[1]}px) translate(-50%,-50%)`; }
+  trail(w, h, boxes, hit, (x, y) => wide && x < PANEL && y < pb);
   let used = 0; const R1 = h / 2 / Math.tan(cam.fov / 2 * RAD) / Math.min(Math.sqrt(S.cam.d ** 2 - 1), (S.cam.d - 1) * 1.35), px = p => p.km / 1737.4 * R1;
   if (S.on.names || S.place) for (const p of S.place ? [S.place, ...PLACES] : PLACES) {
     const me = p === S.place, big = px(p); if (used === pool.length || !me && big < 26) break; if (me && used || !me && (!S.on.names || p.kind === "sea" ? big < 40 : big < (wide ? 34 : 44))) continue;
@@ -297,7 +308,7 @@ function landing(p) {
   if (!s && S.place) { const q = S.place, d = document.createElement("span"); d.textContent = q.o.replace(/^"|"$/g, ""); return `<div class="blk"><h3>Named place</h3><p><b>${KINDS.find(k => k[0] === q.kind)?.[2] || SAY[q.kind]}, ${q.km < 10 ? q.km : Math.round(q.km)} km ${ROUND.has(q.kind) ? "across" : "long"}.</b></p><p>Name origin: ${d.innerHTML || "not recorded"}</p>${go}</div>`; }
   if (!s) return go && `<div class="blk"><h3>Moon landings</h3>${go}</div>`;
   const m = s.smp, src = m?.src || LAB, off = m && p.lp ? m.fe - p.fe : 0;
-  return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.fe.toFixed(1)} wt%${Math.abs(off) > 3 ? `, which is ${Math.abs(off).toFixed(1)} ${off > 0 ? "lower" : "higher"} than the lab value. Orbital values average many kilometers of ground` : ""}</dd></div>` : ""}</dl>` : ""}${CLOSE[s.n] ? `<p><b>Seen from orbit.</b> NASA's Lunar Reconnaissance Orbiter took the close-up from ${CLOSE[s.n][2]} km up on ${CLOSE[s.n][1]}. ${CLOSE[s.n][3]}</p><p><button id="dive">Zoom in to the lander</button></p>` : ""}${go}</div>`;
+  return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.fe.toFixed(1)} wt%${Math.abs(off) > 3 ? `, which is ${Math.abs(off).toFixed(1)} ${off > 0 ? "lower" : "higher"} than the lab value. Orbital values average many kilometers of ground` : ""}</dd></div>` : ""}</dl>` : ""}${CLOSE[s.n] && isNaN(CLOSE[s.n][0]) ? '<p><button id="dive">Zoom in to the lander</button></p>' : CLOSE[s.n] ? `<p><b>Seen from orbit.</b> NASA's Lunar Reconnaissance Orbiter took the close-up from ${CLOSE[s.n][2]} km up on ${CLOSE[s.n][1]}. ${CLOSE[s.n][3]}</p><p><button id="dive">Zoom in to the lander</button></p>` : ""}${go}</div>`;
 }
 /* ---- the other countries' maps (pipeline/world.py) ---- */
 const layerAt = (g, k, rows, lat, lon) => g.d[k * rows * g.w + cell(g, lat, lon, rows)], TAG = { m: '<span class="tag m">measured</span>', o: '<span class="tag o">modeled</span>', e: '<span class="tag e">estimated</span>' };
@@ -351,7 +362,7 @@ function panel() {
   $("where").textContent = S.site ? S.site.n : S.place ? called(S.place) : n ? called(n) : S.lon > -90 && S.lon < 90 ? "Near side" : "Far side"; $("iLat").value = S.lat.toFixed(2); $("iLon").value = S.lon.toFixed(2);
   const T = { m: '<span class="tag m">measured</span>', o: '<span class="tag o">modeled</span>', e: '<span class="tag e">estimated</span>' };
   syncPick();
-  $("body").innerHTML = `${landing(p)}${europe()}
+  $("body").innerHTML = `${landing(p)}${travels()}${europe()}
 <div class="blk"><h3>Ground ${T.m}</h3><div class="nums"><div><b>${p.z < 0 ? "−" : "+"}${Math.abs(p.z).toLocaleString("en-US")} m</b>height</div><div><b>${f(p.sl)}°</b>slope across 4 km</div><div><b style="font-size:17px">${coord(S.lat, "N", "S")}<br>${coord(S.lon, "E", "W")}</b></div></div></div>
 <div class="blk"><h3>Temperature ${T.m}</h3><div class="nums"><div><b>${has ? show(p.tx) : "–"}</b>${has ? C(p.tx) + " °C, hottest" : "no data"}</div><div><b>${has ? show(p.tn) : "–"}</b>${has ? C(p.tn) + " °C, coldest" : "no data"}</div><div><b id="tnow"></b><span id="tnowc"></span></div></div>
 <div class="chart">${chart(p)}</div><div class="keys"><span><i style="background:#4C84F0"></i>Surface, NASA</span>${p.cn.some(x => x !== null) ? '<span><i style="background:#C08A1A"></i>Below the surface, China</span>' : ""}</div>${p.gaps ? `<p>NASA has no reading for ${p.gaps} of 24 hours here, so the true extremes may be wider.${(k => k ? ` We estimated ${k === p.gaps ? k === 1 ? "it" : "them" : `${k} of them`} from China's readings.` : "")(p.full.filter(x => x !== null).length - 24 + p.gaps)}</p>` : ""}${deep(p)}</div>
@@ -372,7 +383,7 @@ ${m ? `<p>Matched on chemistry only, among four common simulants. Grain size, gl
 <div class="lim"><label>Your chamber, coldest (K)<input id="cLo" type="number" min="3" max="1000" value="${S.lim.lo}"></label><label>Your chamber, hottest (K)<input id="cHi" type="number" min="3" max="1000" value="${S.lim.hi}"></label></div><div class="verdict" id="ver" role="status">${verdict(p)}</div></div>
 ${studies()}
 `;
-  { const b = $("dive"); if (b) b.onclick = () => dive(S.site); }
+  wireTravels(); { const b = $("dive"); if (b) b.onclick = () => { shown(); dive(S.site); }; }
   $("body").querySelectorAll("[data-site]").forEach(b => b.onclick = () => goSite(SITES[b.dataset.site]));
   for (const [i, k] of [["cLo", "lo"], ["cHi", "hi"]]) $(i).oninput = e => { S.lim[k] = e.target.value === "" ? NaN : +e.target.value; $("ver").textContent = verdict(P); try { localStorage.moonLim = JSON.stringify(S.lim); } catch {} };
   now();
@@ -396,6 +407,92 @@ function look(lat, lon, d = S.cam.d) { cancelAnimationFrame(anim); const a = { .
     const fly = t => { const f = clamp((t - t0) / 2200, 0, 1), e = ease(clamp(f * 1.35 - .175, 0, 1)); S.cam.lat = a.lat + (lat - a.lat) * e; S.cam.lon = wrap(a.lon + dl * e); S.cam.d = 1 + Math.max(Math.exp(p + (q - p) * ease(f)), far * Math.sin(Math.PI * f) ** 4); render(); if (f < 1) anim = requestAnimationFrame(fly); }; anim = requestAnimationFrame(fly); return; }
   const go = t => { const f = clamp((t - t0) / 700, 0, 1), e = f * f * (3 - 2 * f); S.cam.lat = a.lat + (lat - a.lat) * e; S.cam.lon = wrap(a.lon + dl * e); S.cam.d = a.d + (d - a.d) * e; render(); if (f < 1) anim = requestAnimationFrame(go); }; anim = requestAnimationFrame(go); }
 
+/* ---- footpaths and wheel tracks (pipeline/travel.py) ----
+   Positions are metres east and north of each lander, placed the same way as the close-up photos, so the two line up. */
+const HUE = ["#F5B041", "#38B6FF", "#FF6FB5"], WAY = {}, WALK = { s: null, eva: 0, crew: null, t: 0, a: 0, b: 1, rate: 100, on: false, follow: false, hold: 0, last: 0 };
+const LROCS = n => ["Gonzales et al. 2019, NASA PDS", `https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_APOLLO_${n}`], BY_CAR = "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_lrv.html";
+const TOLD = { // site: [text, source, address]
+  "Apollo 11": ["There was no car on this mission. Armstrong and Aldrin walked. The thin dark line running east in the photo is the trail Armstrong left on a quick trip to Little West crater, where boots stirred up darker soil. A single bootprint is too small to see from orbit.", ...LROCS(11)],
+  "Apollo 12": ["All on foot. On the second walk Conrad and Bean looped past four craters to Surveyor 3, a robot that had landed there in 1967.", ...LROCS(12)],
+  "Apollo 14": ["On foot, pulling a two-wheeled cart. On the second walk Shepard and Mitchell climbed toward the rim of Cone crater and turned back close to it.", ...LROCS(14)],
+  "Apollo 15": ["The first car on the Moon. We traced the drives from NASA's mission map and fitted the stops to a photo, so a line can be 50 to 100 m off between stops. The map leaves a gap around the lander, where the photo shows the real tracks as dark lines. The car's own counter read 27.8 km. A map line comes out shorter because it leaves out wheel slip and small turns.", "NASA map", "https://pds-geosciences.wustl.edu/lunar/urn-nasa-pds-a15lsrp_soil_mechanics/document/", "Distance", BY_CAR],
+  "Apollo 16": ["We traced the drives from NASA's mission map and fitted them to craters in a photo, so a line can be 50 to 100 m off between stops. The map leaves a gap around the lander, where the photo shows the real tracks as dark lines. The car's own counter read 26.7 km. A map line comes out shorter because it leaves out wheel slip and small turns.", "NASA map", "https://pds-geosciences.wustl.edu/lunar/urn-nasa-pds-a16lsrp_soil_mechanics/document/", "Distance", BY_CAR],
+  "Apollo 17": ["The longest drives of Apollo, up to 7.6 km from the lander. Scientists rebuilt them from the astronauts' photos and pictures from orbit. Near the lander a line can sit about 25 m from the tracks you see in the photo. The car's own counter read 35.9 km. A map line comes out shorter because it leaves out wheel slip and small turns.", "Haase et al. 2019, USGS", "https://astrogeology.usgs.gov/search/map/moon_apollo_17_lroc_nac_landing_site_orthomosaic_50cm", "Distance", BY_CAR],
+  "Chang'e 3": ["China's first Moon rover, Yutu, drove about 115 m before its wheels stopped working in January 2014. We traced its path from a published map.", "Map: Ling et al. 2015", "https://doi.org/10.1038/ncomms9880", "Distance: Di et al. 2020", "https://doi.org/10.1080/10095020.2020.1718002"],
+  "Chang'e 4": ["Yutu-2 is the longest-working rover on the Moon. This path runs from the landing in January 2019 to March 2023.", "Roncoroni et al. 2024", "https://doi.org/10.1038/s41597-023-02887-2"],
+  "Luna 17": ["Lunokhod 1, the first rover on another world, left from here in November 1970 and drove about 10 km in ten months. It stopped 2.4 km to the north. Only that stopping place is marked, because we don't have its route yet.", "Position: NASA LROC, 2016", "https://lroc.im-ldi.com/images/938"],
+  "Luna 21": ["The Soviet rover Lunokhod 2 drove 39 km from here between January and May 1973, farther than any other robot on the Moon. Scientists have worked out exactly where it was on the dates marked. We joined those places with straight dashed lines, so the real track wanders between them.", "Karachevtseva et al. 2017", "https://doi.org/10.1016/j.icarus.2016.05.021"],
+  "Chandrayaan-3": ["India's Pragyan rover drove about 100 m here in 2023: south to a small crater, back past the lander, then west to another. The maps of its path can't be copied without permission, so we describe it instead of drawing it.", "Stooke 2025", "https://www.hou.usra.edu/meetings/lpsc2025/pdf/1025.pdf"] };
+const away = (s, x, y) => vec(s.lat + y / MOON / RAD, s.lon + x / MOON / RAD / Math.cos(s.lat * RAD));
+const far = m => m < 995 ? `${Math.round(m / 5) * 5} m` : `${(m / 1000).toFixed(1)} km`, spell = t => { const m = Math.round(t / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
+
+function trails(found) { // called once the files are in
+  for (const [n, w] of Object.entries(found)) { const s = SITES.find(x => x.n === n); if (!s) continue; WAY[n] = w; w.reach = 0; const box = w.box = [0, 0, 0, 0], who = [...new Set(w.paths.map(p => p.by))], grow = (x, y) => { w.reach = Math.max(w.reach, Math.hypot(x, y)); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); };
+    for (const p of w.paths) { p.hue = HUE[p.on === "rover" ? p.eva - 1 : who.indexOf(p.by)]; p.v = []; for (let i = 0; i < p.p.length; i += 2) { grow(p.p[i], p.p[i + 1]); p.v.push(away(s, p.p[i], p.p[i + 1])); } }
+    for (const q of [...w.stops, ...w.gear]) { grow(q.x, q.y); q.v = away(s, q.x, q.y); } }
+}
+/* where someone is at time t: rows are [second, east, north, note] */
+function rowAt(rows, t) { let a = 0, b = rows.length - 1; if (t < rows[0][0]) return -1; while (a < b) { const m = (a + b + 1) >> 1; if (rows[m][0] <= t) a = m; else b = m - 1; } return a; }
+function placeAt(rows, t) { const i = rowAt(rows, t); if (i < 0) return [rows[0][1], rows[0][2]]; const p = rows[i], q = rows[i + 1]; if (!q) return [p[1], p[2]]; const f = q[0] > p[0] ? (t - p[0]) / (q[0] - p[0]) : 0; return [p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; }
+
+function trail(w, h, boxes, hit, skip) { // skip(x, y): under the control panel
+  const c = $("trail"), g = c.getContext("2d"), r = R.getPixelRatio(); if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); if (!S.on.trail) return;
+  const up = (S.cam.d - 1) * MOON, scale = h / 2 / Math.tan(cam.fov / 2 * RAD) / up, eye = vec(S.cam.lat, S.cam.lon), M = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  const to = v => { const k = M[3] * v.x + M[7] * v.y + M[11] * v.z + M[15]; return [((M[0] * v.x + M[4] * v.y + M[8] * v.z + M[12]) / k + 1) / 2 * w, (1 - (M[1] * v.x + M[5] * v.y + M[9] * v.z + M[13]) / k) / 2 * h]; };
+  g.lineJoin = g.lineCap = "round"; g.font = '500 11px "IBM Plex Sans",system-ui,sans-serif'; g.textBaseline = "middle";
+  const wide = up < 1500 ? 1.5 : 2, line = (pts, hue, dash, a) => { if (pts.length < 2) return; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.setLineDash(dash ? [6, 6] : []); g.globalAlpha = a; g.strokeStyle = "rgba(2,7,12,.7)"; g.lineWidth = wide + 2.2; g.stroke(); g.strokeStyle = hue; g.lineWidth = wide; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; };
+  const say = (t, x, y, ink = "#EAF4FB") => { g.lineWidth = 3; g.strokeStyle = "rgba(2,7,12,.85)"; g.strokeText(t, x, y); g.fillStyle = ink; g.fillText(t, x, y); };
+  for (const [n, k] of Object.entries(WAY)) { const s = SITES.find(x => x.n === n), gap = Math.acos(clamp(eye.dot(s.v), -1, 1)) * MOON; if (k.reach * scale < 16 || gap > k.reach + up * 1.6 || up > 4e5) continue;
+    const live = WALK.s === s && WALK.crew;
+    if (live) for (const p of WALK.crew) { const at = p.rows.map((q, i) => p.xy[i] ||= away(s, q[1], q[2])).map(to), i = rowAt(p.rows, WALK.t); line(at, p.hue, false, .28); if (i >= 0) line([...at.slice(0, i + 1), to(away(s, ...placeAt(p.rows, WALK.t)))], p.hue, false, 1); }
+    else for (const p of k.paths) line(p.v.map(to), p.hue, p.sure === "e", 1);
+    for (const q of [...k.stops, ...k.gear]) if (q.far || scale >= 1.1 || k.stops.includes(q)) { const [x, y] = to(q.v); boxes.push([x, y, 5]); }
+    for (const [q, stop] of [...k.gear.filter(q => q.far).map(q => [q, false]), ...k.stops.map(q => [q, true]), ...k.gear.filter(q => !q.far).map(q => [q, false])]) { if (!stop && scale < 1.1 && !q.far) continue; const [x, y] = to(q.v); if (x < 0 || y < 0 || x > w || y > h || skip(x, y)) continue;
+      g.beginPath(); if (stop) g.arc(x, y, 4, 0, 7); else g.rect(x - 3, y - 3, 6, 6); g.fillStyle = stop ? "#07111B" : "#EAF4FB"; g.strokeStyle = stop ? "#EAF4FB" : "#07111B"; g.lineWidth = stop ? 1.6 : 1; g.fill(); g.stroke();
+      const hw = g.measureText(q.n).width / 2 + 3, side = [1, -1].find(d => { const m = x + d * (hw + 9); return m - hw > 0 && m + hw < w && !hit(m, y, hw) && !skip(m - hw, y); }); if (!side) continue; const m = x + side * (hw + 9); boxes.push([m, y, hw]); g.textAlign = "center"; say(q.n, m, y); }
+    if (live) for (const p of WALK.crew) { const [x, y] = to(away(s, ...placeAt(p.rows, WALK.t))); g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fillStyle = p.hue; g.strokeStyle = "#07111B"; g.lineWidth = 2; g.fill(); g.stroke(); const other = WALK.crew.find(q => q !== p), dy = other && y > to(away(s, ...placeAt(other.rows, WALK.t)))[1] ? 17 : -17; g.textAlign = "center"; g.font = '600 12px "IBM Plex Sans",system-ui,sans-serif'; say(p.by, x, y + dy, p.hue); }
+  }
+}
+
+/* ---- the block in the side panel ---- */
+function travels() {
+  const s = S.site, say = s && TOLD[s.n], w = s && WAY[s.n]; if (!say) return ""; const paths = w?.paths || [], foot = paths.some(p => p.t), evas = [...new Set(paths.map(p => p.eva))], est = paths.some(p => p.sure === "e");
+  const rows = paths.map(p => { const at = w.stops.filter(q => q.eva === p.eva).map(q => q.n.replace("Station ", "")), name = p.on === "rover" ? `<b>Drive ${p.eva}</b>${at.length ? `, station${at.length > 1 ? "s" : ""} ${at.join(", ")}` : ""}` : `<b>${p.by}</b>${evas.length > 1 ? `, walk ${p.eva}` : ""}`;
+    return `<li><svg viewBox="0 0 22 8" aria-hidden="true"><path d="M1 4H21" stroke="${p.hue}" stroke-width="2.5" ${p.sure === "e" ? 'stroke-dasharray="5 4"' : ""}/></svg><span>${name}</span><span>${far(p.km * 1000)}${p.t ? ` in ${spell(p.t[1] - p.t[0])}` : ""}</span></li>`; }).join("");
+  const src = []; for (let i = 1; i < say.length; i += 2) src.push(`<a href="${say[i + 1]}">${say[i]}</a>`);
+  return `<div class="blk" id="travels"><h3>${s.crew ? "Where they went" : "Where the rover went"} ${paths.length ? est ? TAG.e : TAG.o : ""}</h3><p>${say[0]}</p>${rows ? `<ul class="ways">${rows}</ul>` : ""}
+${w ? `<div class="acts">${foot ? evas.map(e => `<button data-walk="${e}">Play ${evas.length > 1 ? `walk ${e}` : "the walk"}</button>`).join("") : ""}<button id="whole">${paths.length ? "See the whole route" : "See where it stopped"}</button></div>` : ""}
+<div id="walk" hidden><div class="row"><span><b id="wAt"></b> <span id="wOf"></span></span><span class="acts"><button id="wGo">Pause</button><button id="wX">Close</button></span></div><input id="wT" type="range" step="1" aria-label="Time since the walk began"><div id="says" aria-live="off"></div><p>NASA's notes, made from the film, photos and radio log. We spelled out the abbreviations.</p></div>
+<p>${src.join(" · ")}</p></div>`;
+}
+function wireTravels() {
+  halt(true); const s = S.site, w = s && WAY[s.n]; if (!w || !$("travels")) return;
+  $("whole").onclick = () => { halt(true); shown(); seeTrails(); whole(s); };
+  $("travels").querySelectorAll("[data-walk]").forEach(b => b.onclick = () => begin(s, +b.dataset.walk));
+  $("wGo").onclick = () => WALK.on ? halt() : go(); $("wX").onclick = () => halt(true); $("wT").oninput = e => { WALK.t = +e.target.value; WALK.follow = true; if (!WALK.on) chase(1); told(); draw(); };
+}
+const shown = () => { if (innerWidth <= 960) $("stage").scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" }); }; // on a phone the globe is above the panel
+const seeTrails = () => { if (!S.on.trail) toggle("tTrail", "trail"); };
+function whole(s) { const [x0, y0, x1, y1] = WAY[s.n].box, c = $("gl"), w = c.clientWidth - (innerWidth > 960 ? PANEL : 0), h = c.clientHeight, k = 2 * Math.tan(cam.fov / 2 * RAD), up = Math.max(350, (y1 - y0) / k, (x1 - x0) / k * h / w) * 1.3; if (!S.on.photo) $("tPhoto").click(); const x = (x0 + x1) / 2, y = (y0 + y1) / 2; look(s.lat + y / MOON / RAD, s.lon + x / MOON / RAD / Math.cos(s.lat * RAD), 1 + up / MOON); }
+async function begin(s, eva) {
+  halt(true); const no = CLOSE[s.n][0]; let all; try { all = WAY[s.n].steps ||= await fetch(`data/steps/${no}.json`).then(r => { if (!r.ok) throw Error(); return r.json(); }); } catch { $("walk").hidden = false; $("says").textContent = "The walk didn't load. Press Play again to retry."; return; }
+  if (S.site !== s) return; const crew = all.filter(p => p.eva === eva).map(p => ({ by: p.by, rows: p.p, xy: [], hue: WAY[s.n].paths.find(q => q.by === p.by).hue, notes: p.p.filter(q => q[3]) }));
+  const a = Math.min(...crew.map(p => p.rows[0][0])), b = Math.max(...crew.map(p => p.rows.at(-1)[0])); Object.assign(WALK, { s, eva, crew, a, b, t: a, rate: Math.round((b - a) / 90 / 10) * 10 });
+  $("wT").min = a; $("wT").max = b; $("walk").hidden = false; $("travels").querySelectorAll("[data-walk]").forEach(q => q.setAttribute("aria-pressed", +q.dataset.walk === eva)); seeTrails(); shown(); go();
+}
+function go() { const { s } = WALK; if (!s) return; if (WALK.t >= WALK.b) WALK.t = WALK.a; const close = Math.acos(clamp(vec(S.cam.lat, S.cam.lon).dot(s.v), -1, 1)) * MOON < WAY[s.n].reach + 800 && (S.cam.d - 1) * MOON < 4000 && S.on.photo; if (!close) dive(s); WALK.on = WALK.follow = true; WALK.last = 0; WALK.hold = performance.now() + (close || still.matches ? 0 : 2300); $("wGo").textContent = "Pause"; told(); requestAnimationFrame(step); }
+function halt(drop) { WALK.on = false; if (drop) { WALK.s = WALK.crew = null; const w = $("walk"); if (w) { w.hidden = true; $("travels").querySelectorAll("[data-walk]").forEach(q => q.setAttribute("aria-pressed", false)); } draw(); } if ($("wGo")) $("wGo").textContent = "Play"; }
+function step(now) { if (!WALK.on) return; const dt = WALK.last ? Math.min(.1, (now - WALK.last) / 1000) : 0; WALK.last = now; if (now > WALK.hold) { WALK.t = Math.min(WALK.b, WALK.t + dt * WALK.rate); chase(1 - Math.exp(-dt * 1.6)); told(); if (WALK.t >= WALK.b) halt(); } draw(); requestAnimationFrame(step); }
+function chase(k) { // keep both walkers in view, until the reader moves the globe
+  if (!WALK.follow || !WALK.crew) return; const { s } = WALK, at = WALK.crew.map(p => placeAt(p.rows, WALK.t)), x = at.reduce((a, q) => a + q[0], 0) / at.length, y = at.reduce((a, q) => a + q[1], 0) / at.length, gap = at.length > 1 ? Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) : 0;
+  const lat = s.lat + y / MOON / RAD, lon = s.lon + x / MOON / RAD / Math.cos(s.lat * RAD), scale = $("gl").clientHeight / 2 / Math.tan(cam.fov / 2 * RAD) / ((S.cam.d - 1) * MOON), off = Math.hypot((lat - S.cam.lat) * RAD, wrap(lon - S.cam.lon) * RAD * Math.cos(lat * RAD)) * MOON * scale; if (still.matches) { if (off < $("gl").clientHeight * .3) return; k = 1; }
+  cancelAnimationFrame(anim); S.cam.lat += (lat - S.cam.lat) * k; S.cam.lon = wrap(S.cam.lon + wrap(lon - S.cam.lon) * k); const want = Math.max(lowest(), 1 + Math.max(340, gap * 2.2) / MOON); S.cam.d += (want - S.cam.d) * k; S.cam.d = Math.max(S.cam.d, lowest());
+}
+function told() { if (!WALK.crew || !$("wAt")) return; $("wT").value = WALK.t; $("wAt").textContent = `${spell(WALK.t - WALK.a)} in`; $("wOf").textContent = `of ${spell(WALK.b - WALK.a)}, sped up ${WALK.rate} times`; $("wT").setAttribute("aria-valuetext", spell(WALK.t - WALK.a));
+  const box = $("says"), key = WALK.crew.map(p => rowAt(p.notes, WALK.t)).join(); if (box.dataset.key === key && box.childElementCount) return; box.dataset.key = key; box.replaceChildren(...WALK.crew.map(p => { const i = rowAt(p.notes, WALK.t), d = document.createElement("div"), dot = document.createElement("i"), t = document.createElement("span"), b = document.createElement("b"); dot.style.background = p.hue; b.textContent = p.by; t.append(b, i < 0 ? " is still inside" : i === p.notes.length - 1 && WALK.t > p.rows.at(-1)[0] + 60 ? " is back inside" : ` ${p.notes[i][3]}`); d.append(dot, t); return d; })); }
+for (const e of ["pointerdown", "wheel", "keydown"]) $("gl").addEventListener(e, () => { WALK.follow = false; }, { passive: true });
+
 /* ---- input ---- */
 function pick(x, y) { const b = $("gl").getBoundingClientRect(), r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), cam); const p = r.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), 1), new THREE.Vector3()); return p && [Math.asin(clamp(p.y, -1, 1)) / RAD, Math.atan2(-p.z, p.x) / RAD]; }
 const ptr = new Map(); let FIT = 3.4, moved = 0, pinch = 0; const gl = $("gl"), zoom = f => { S.cam.d = clamp(1 + (S.cam.d - 1) * f, lowest(), 6); draw(); };
@@ -407,7 +504,7 @@ gl.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.de
 gl.onkeydown = e => { const j = Math.min(5, (S.cam.d - 1) * 8), k = { ArrowLeft: [0, -j], ArrowRight: [0, j], ArrowUp: [j, 0], ArrowDown: [-j, 0] }[e.key]; if (k) { S.cam.lat = clamp(S.cam.lat + k[0], -89, 89); S.cam.lon = wrap(S.cam.lon + k[1]); S.cam.d = Math.max(S.cam.d, lowest()); draw(); } else if (e.key === "+" || e.key === "=") zoom(.85); else if (e.key === "-") zoom(1.18); else if (e.key === "Enter" && G.ready) select(S.cam.lat, S.cam.lon); else return; e.preventDefault(); };
 document.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => setLayer(b.dataset.layer)); document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => look(...b.dataset.go.split(",").map(Number), FIT));
 function toggle(i, k) { S.on[k] = !S.on[k]; $(i).setAttribute("aria-pressed", S.on[k]); if (k === "sites") $("siteKey").hidden = !S.on[k]; draw(); }
-for (const [i, k] of [["tSites", "sites"], ["tPhoto", "photo"], ["tSun", "sun"], ["tRelief", "relief"], ["tNames", "names"]]) $(i).onclick = () => toggle(i, k);
+for (const [i, k] of [["tSites", "sites"], ["tPhoto", "photo"], ["tSun", "sun"], ["tRelief", "relief"], ["tNames", "names"], ["tTrail", "trail"]]) $(i).onclick = () => toggle(i, k);
 for (const k in NATION) { const d = document.createElement("span"), i = document.createElement("i"); i.style.background = NATION[k][1]; d.append(i, NATION[k][0]); $("nations").append(d); }
 for (const [k, t] of [["landing", "Moon landings"], ...KINDS]) $("pickKind").append(new Option(t, k));
 function fill(k) {
@@ -434,6 +531,7 @@ new ResizeObserver(() => { draw(); }).observe($("stage"));
   for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp", "ce2", ["ce2d", "ce2_diff"], ["feoJ", "feo_jp"], ["fill", "temp_fill"], "minerals", "water", "magnet", "ranks", ["deep", "deep_cn"], ["rock", "rock_cn"]].map(k => [k].flat())) jobs.push(grid(`data/${k.at(-1)}.png`).then(g => { G[k[0]] = g; }));
   jobs.push(fetch("data/lp2deg.csv").then(r => { if (!r.ok) throw Error("lp2deg"); return r.text(); }).then(t => { G.lp = t.trim().split(/\r?\n/).slice(1).map(r => r.split(",").map(Number)); }));
   for (const [k, u, f] of [["papers", "data/papers.json", x => x], ["b", "tiles/b.json", x => X.b = new Set(x)]]) jobs.push(fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); }).then(x => { G[k] = f(x); }));
+  jobs.push(Promise.all([fetch("data/travel.json").then(r => { if (!r.ok) throw Error("travel"); return r.json(); }), fetch("data/ask-first/yutu2.json").then(r => r.ok ? r.json() : {}, () => ({}))]).then(x => trails({ ...x[0], ...x[1] }))); // Yutu-2's path is left out of any public copy until its authors agree
   jobs.push(fetch("data/ask-first/korea.json").then(r => r.ok ? r.json() : [], () => []).then(x => { G.korea = x; })); // left out of any public copy until its authors agree
   jobs.push(fetch("data/places.csv").then(r => { if (!r.ok) throw Error("places"); return r.text(); }).then(t => { PLACES = csv(t).slice(1).map(([kind, n, lat, lon, km, o]) => ({ kind, n, lat: +lat, lon: +lon, km: +km, o, v: vec(+lat, +lon) })); draw(); }));
   jobs.forEach(j => j.then(() => { $("load").textContent = `Loading the Moon: ${++done} of ${jobs.length} files`; }, () => {}));

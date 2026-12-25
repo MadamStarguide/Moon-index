@@ -147,14 +147,13 @@ def wide(n, size=4096, px=7.5):
         a = np.zeros((size, size), "f4"); T = Affine(px, 0, -size / 2 * px, 0, -px, math.radians(lat) * R + size / 2 * px)
         with rasterio.open(DTM + MOSAIC[n] + ".TIF") as d: reproject(rasterio.band(d, 1), a, dst_transform=T, dst_crs=f"+proj=eqc +lat_ts={lat} +lat_0=0 +lon_0={lon} +R={R} +units=m +no_defs", resampling=Resampling.average if d.res[0] < px else Resampling.bilinear, src_nodata=0, dst_nodata=0)
         return dict(a=a)
-    if n in MOSAIC: shots, names = [cached(f"mosaic{n}", mosaic)["a"]], [MOSAIC[n]]
-    else:
-        names = KAGUYA[n]
-        with ThreadPoolExecutor(4) as ex: shots = list(ex.map(read, names))
+    if n in MOSAIC: a = cached(f"mosaic{n}", mosaic)["a"]; return lay(a, cv2.erode((a > 0).astype("u1") * 255, np.ones((9, 9), "u1")), np.minimum(base, 235), 60, 30)
+    names = KAGUYA[n]
+    with ThreadPoolExecutor(4) as ex: shots = list(ex.map(read, names))
     out, wt = base.copy(), np.zeros_like(base); small = cv2.resize(base, None, fx=.2, fy=.2, interpolation=cv2.INTER_AREA)
     for x, a in zip(names, shots):
-        ok = a > (0 if n in MOSAIC else .15 * np.median(a[a > 0])); lo, hi = np.percentile(a[ok], (1, 99.5)); g = np.where(a > 0, np.clip((a - lo) / (hi - lo) * 240 + 8, 1, 255), 0).astype("u1")
-        A, hits, err = (np.eye(2, 3), 99, 0) if n in MOSAIC else drift(cv2.resize(g, None, fx=.2, fy=.2, interpolation=cv2.INTER_AREA), small)
+        ok = a > .15 * np.median(a[a > 0]); lo, hi = np.percentile(a[ok], (1, 99.5)); g = np.where(a > 0, np.clip((a - lo) / (hi - lo) * 240 + 8, 1, 255), 0).astype("u1")
+        A, hits, err = drift(cv2.resize(g, None, fx=.2, fy=.2, interpolation=cv2.INTER_AREA), small)
         good = hits >= 8; print(f"Apollo {n}: {x} {hits} matching blocks, typical miss {err * 37.5:.0f} m{'' if good else ', NOT USED'}", flush=True)
         if not good: continue
         B = A.copy(); B[:, 2] = (A[:, 2] + (A[:, :2] @ [-.4, -.4]) + .4) * 5; a, ok = cv2.warpAffine(a, B, (size, size)), cv2.warpAffine(ok.astype("u1") * 255, B, (size, size)); ok = cv2.erode(cv2.medianBlur(ok, 5), np.ones((9, 9), "u1")) > 250
