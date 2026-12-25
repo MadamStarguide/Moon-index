@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-25",
-  "note": "Catalogue of Moon data layers. 'status' says whether the data is already downloaded or how to get it. Entries marked verify:true have a source we have not yet confirmed; check the URL before use.",
+  "note": "Each layer records its source, the date it was downloaded, the local path, and a sha256 checksum. Fields are null until the data is downloaded. verify:true means the source is not yet confirmed.",
   "layers": [
     {
       "id": "topo-lola-global-118m",
@@ -13,7 +13,12 @@
       "format": "GeoTIFF",
       "source": "https://pds-geosciences.wustl.edu/lro/ (LOLA gridded data); mosaic copy at https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif",
       "status": "downloadable",
-      "verify": false
+      "verify": false,
+      "source_url": "https://pds-geosciences.wustl.edu/lro/ (LOLA gridded data); mosaic copy at https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "topo-lola-polar-20m",
@@ -24,8 +29,13 @@
       "coverage": "80 S to pole",
       "format": "ISIS IMG (int16, polar stereographic)",
       "source": "https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/LDEM_80S_20M.IMG",
-      "status": "downloaded locally (~/ProjectLuna/lola_data)",
-      "verify": false
+      "status": "downloaded (local copy verified by checksum)",
+      "verify": false,
+      "source_url": "https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/LDEM_80S_20M.IMG",
+      "downloaded": "2026-12-23",
+      "local_path": "~/ProjectLuna/lola_data/LDEM_80S_20M.IMG",
+      "sha256": "db44c3b2444acff1af528301c8a6988934b490249aceff0ac55668bdf3eab365",
+      "bytes": 1848320000
     },
     {
       "id": "topo-ce2-dem-20m",
@@ -37,7 +47,12 @@
       "format": "to confirm (listed on the catalogue)",
       "source": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DEM-20m)",
       "status": "catalogue browsable; download in progress via the crawler",
-      "verify": true
+      "verify": true,
+      "source_url": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DEM-20m)",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "topo-ce2-dom-7m",
@@ -49,7 +64,12 @@
       "format": "to confirm (listed on the catalogue)",
       "source": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DOM-7m)",
       "status": "catalogue browsable; not yet downloaded",
-      "verify": true
+      "verify": true,
+      "source_url": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DOM-7m)",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "topo-clementine-pole-1km",
@@ -61,7 +81,12 @@
       "format": "GeoTIFF",
       "source": "https://astrogeology.usgs.gov/search/map/moon_clementine_south_pole_dem_1km",
       "status": "downloadable",
-      "verify": true
+      "verify": true,
+      "source_url": "https://astrogeology.usgs.gov/search/map/moon_clementine_south_pole_dem_1km",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "topo-lro-south-pole-dem",
@@ -73,7 +98,12 @@
       "format": "to confirm",
       "source": "https://astrogeology.usgs.gov/search/map/moon_lro_south_pole_dem",
       "status": "downloadable",
-      "verify": true
+      "verify": true,
+      "source_url": "https://astrogeology.usgs.gov/search/map/moon_lro_south_pole_dem",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "temp-diviner-surface",
@@ -85,7 +115,12 @@
       "format": "to confirm (PDS)",
       "source": "https://pds-geosciences.wustl.edu/lro/ (Diviner radiometer data); confirm the product path",
       "status": "not yet downloaded",
-      "verify": true
+      "verify": true,
+      "source_url": "https://pds-geosciences.wustl.edu/lro/ (Diviner radiometer data); confirm the product path",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     },
     {
       "id": "topo-kaguya-tc",
@@ -97,7 +132,12 @@
       "format": "to confirm",
       "source": "to confirm the JAXA SELENE data archive",
       "status": "not yet downloaded",
-      "verify": true
+      "verify": true,
+      "source_url": "to confirm the JAXA SELENE data archive",
+      "downloaded": null,
+      "local_path": null,
+      "sha256": null,
+      "bytes": null
     }
   ]
 }
