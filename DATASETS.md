@@ -3,6 +3,8 @@
 | Data | Where | Size | Terms | Status |
 |---|---|---|---|---|
 | LROC WAC color photo | [NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) | 62 MB at 4,096 px; up to 2.4 GB | NASA media, generally no US copyright; credit NASA, imply no endorsement | In use |
+| LROC WAC 100 m photo mosaic | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m), a US site | 6 GB, read once and not kept | Public domain; cite the LROC Team, Arizona State University | In use for close-ups |
+| Paper titles and citation counts | [OpenAlex](https://openalex.org/) | About 21,000 papers after cleaning | CC0. Only titles, authors, years and links are on the page, not abstracts | In use |
 | LOLA height, LDEM_16 | [LOLA PDS node, MIT](https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/) | 33 MB | Public domain (PDS) | In use |
 | Diviner temperature, GCP | [PDS Geosciences](https://pds-geosciences.wustl.edu/lro/urn-nasa-pds-lro_diviner_derived1/data_derived_gcp/) | 18 files, 2.8 GB | Public domain (PDS) | In use |
 | Lunar Prospector iron, half degree | [PDS Geosciences special products](https://pds-geosciences.wustl.edu/missions/lunarp/reduced_special.html) | 14 MB | Free download, cite authors; not a peer-reviewed archive | In use |

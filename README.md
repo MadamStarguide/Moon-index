@@ -8,4 +8,6 @@ One interactive page showing the whole Moon in 3D. Turn data layers on and off, 
 - `pipeline/fetch.sh` downloads the source files into `raw/` (about 6.7 GB, not committed). All of them come from US sites.
 - `pipeline/kaguya_feo.py` samples Japan's 41 GB iron map without downloading all of it. `fetch.sh` runs it.
 - `pipeline/build.py` turns them into `site/data/`. Needs numpy, scipy, pandas, pillow, tifffile and imagecodecs.
+- `pipeline/papers_fetch.py` and `pipeline/papers.py` download paper records from OpenAlex and match them to places by title.
+- `pipeline/photo_tiles.py` cuts the zoom-in photo tiles. Run it after `papers.py`.
 - `DATASETS.md` lists each dataset, its size and its terms of use.

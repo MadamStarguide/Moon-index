@@ -50,7 +50,8 @@ const SIMS = [
  {n:"JSC-1A", kind:"low-titanium mare simulant", feo:10.4, ti:1.59, al:15.02, src:"McKay et al. 1994, via NASA ARES; all iron counted as FeO"},
  {n:"LMS-1", kind:"mare simulant", feo:8.79, ti:2.70, al:12.40, src:"Exolith Lab data sheet, Dec 2023"}];
 const PD = "Public domain (NASA PDS)", SRC = [
- ["Photo","LROC Wide Angle Camera color mosaic, in the CGI Moon Kit. Credit: NASA's Scientific Visualization Studio; NASA/GSFC/Arizona State University","https://svs.gsfc.nasa.gov/4720","4,096 px wide, about 2.7 km per pixel. Tuned for looks, not for measurement","NASA media: generally no US copyright; credit NASA, imply no endorsement"],
+ ["Photo","LROC Wide Angle Camera color mosaic, in the CGI Moon Kit. Credit: NASA's Scientific Visualization Studio; NASA/GSFC/Arizona State University","https://svs.gsfc.nasa.gov/4720","4,096 px wide, about 2.7 km per pixel. Gives the color. Tuned for looks, not for measurement","NASA media: generally no US copyright; credit NASA, imply no endorsement"],
+ ["Close-up photo","LROC Wide Angle Camera global morphology mosaic, 100 m, June 2013. Wagner, Speyerer, Robinson and the LROC Team 2015, Arizona State University, hosted by USGS","https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m","667 m per pixel everywhere, and the full 100 m at landing sites and well-studied places. Black and white; we add the color from the photo above and even out the brightness","Public domain; cite the authors"],
  ["Height, slope","LRO Lunar Orbiter Laser Altimeter (LOLA) gridded map LDEM_16, version 3.1. D. E. Smith and the LOLA team, NASA/GSFC and MIT","https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/","About 1.9 km source grid. Zero is a sphere of 1,737.4 km radius",PD],
  ["Temperature","LRO Diviner Global Cumulative Product, bolometric temperature. Williams et al. 2017, Icarus 283, 300–325","https://doi.org/10.1016/j.icarus.2016.08.012","Half-degree cells, quarter-hour local time averaged to one hour, July 2009 to April 2015",PD],
  ["Iron map","Lunar Prospector gamma-ray spectrometer, half-degree FeO. Lawrence et al. 2002","https://pds-geosciences.wustl.edu/missions/lunarp/reduced_special.html","Half-degree cells, no uncertainty given. The archive says this is a special product, not peer reviewed as an archive","Free to download from NASA PDS; cite the authors"],
@@ -58,6 +59,7 @@ const PD = "Public domain (NASA PDS)", SRC = [
  ["Simulants","Exolith Lab data sheets; NASA ARES simulant pages","https://ares.jsc.nasa.gov/projects/simulants/","Bulk chemistry only","Facts cited to their publisher"],
  ["Temperature from China","Chang'e-2 microwave radiometer, 37 GHz map. Processed for the NASA PDS by St. Clair, Brown, Feng, Million and Siegler from data released by CNSA and NAOC, China","https://pds-geosciences.wustl.edu/missions/chang'e/index.htm","Two-hour averages from October 2010 to June 2011, shown in half-degree cells. Senses heat from below the surface. 75° N to 75° S",PD],
  ["Iron from Japan","Kaguya Multiband Imager FeO map. Lemelin et al. 2016, hosted by USGS. ©JAXA/SELENE","https://astrogeology.usgs.gov/search/map/kaguya_lunar_multiband_imager_mi_derived_feo_weight_percent_50n50s_512ppd_59mpp","Calculated from the color of the surface. We take the median of about 1,000 pixels per half-degree cell. Faulty camera strips (0.5% of cells) are filled from the cells beside them. 50° N to 50° S","Free to use with credit to JAXA, including commercially"],
+ ["Published studies","OpenAlex, an open catalog of research papers, read on December 25, 2026","https://openalex.org/","Listed only when the title names the place, so some studies are missing. Citation counts change over time","Free to use (CC0)"],
  ["Moon landings","NASA NSSDC, Location of Objects on the Moon","https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html","28 soft landings through December 2026. Most positions come from LRO images. Crashes are left out","NASA: generally no US copyright; credit NASA"],
  ["Returned samples","Soil iron: Gillis et al. 2004 (Apollo, Luna); Li et al. 2022 and 2024 (Chang'e 5 and 6). Rock types: Lunar Sample Compendium; Basilevsky. Masses: National Academies 2019","https://epsc.wustl.edu/~rlk/papers/gillis_et_al_2004_gca.pdf","Lab measurements of soil brought back to Earth. Ages: Nature 2021 and 2024","Facts cited to their authors"],
  ["Place names","IAU / USGS Gazetteer of Planetary Nomenclature","https://planetarynames.wr.usgs.gov/","2,016 named features. The 7,000 or so lettered craters, such as Tycho A, are left out","Public domain (USGS)"]];
@@ -92,13 +94,16 @@ function tempAt(lat, lon, h) { const g = G.temp; if (!g) return null; const i = 
 
 /* ---- globe ---- */
 const vert = `varying vec2 vu;varying vec3 vp;void main(){vu=uv;vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const frag = `precision highp float;varying vec2 vu;varying vec3 vp;uniform sampler2D tC,tR,tD;uniform float photo,relief,data,sunOn;uniform vec3 sun,eye;
+const frag = `precision highp float;varying vec2 vu;varying vec3 vp;uniform sampler2D tC,tR,tD;uniform sampler2D tX;uniform vec4 box;uniform float xOn;uniform float photo,relief,data,sunOn;uniform vec3 sun,eye;
 void main(){vec3 n=normalize(vp);vec3 e=normalize(vec3(-n.z,0.,n.x)*-1.);if(abs(n.y)>.9999)e=vec3(0.,0.,-1.);vec3 no=cross(n,e);no*=sign(no.y+1e-6);
-vec2 g=(texture2D(tR,vu).rg*255.-128.)/254.*relief;vec3 m=normalize(n-1.6*(g.x*e+g.y*no));
-vec3 c=mix(vec3(.42),texture2D(tC,vu).rgb,photo);
+vec3 b=texture2D(tC,vu).rgb;float l=max(dot(b,vec3(.299,.587,.114)),.03),xa=0.,xl=l;
+if(xOn>.5){vec2 q=vec2(fract(atan(-n.z,n.x)/6.2831853+.5-box.x)/box.z,(asin(clamp(n.y,-1.,1.))/3.14159265+.5-box.y)/box.w);
+if(q.x<1.&&q.y>0.&&q.y<1.){vec4 t=texture2D(tX,q);vec2 e=min(q,1.-q);if(box.z>.999)e.x=1.;xl=t.r;xa=t.a*photo*smoothstep(0.,.04,min(e.x,e.y))*(1.-smoothstep(.961,.985,abs(n.y)));}}
+vec2 g=(texture2D(tR,vu).rg*255.-128.)/254.*relief*(1.-xa);vec3 m=normalize(n-1.6*(g.x*e+g.y*no));
+vec3 c=mix(vec3(.42),mix(b,b/l*xl,xa),photo);
 vec3 up=vec3(0.,1.,0.);vec3 f=normalize(eye);vec3 r=normalize(cross(up,f)+vec3(1e-5));vec3 L=normalize(f*1.3-r*.8+cross(f,r)*.7);
-float head=max(dot(m,L),0.);float sh=mix(1.15*head+.12,1.25*max(dot(m,sun),0.)*smoothstep(-.06,.05,dot(n,sun))+.05,sunOn*(1.-data));
-vec4 d=texture2D(tD,vu);vec3 o=c*sh;if(data>.5){float k=.62+.5*head;vec3 q=d.rgb*k;float s=dot(n,sun);if(sunOn>.5)q=mix(vec3(1.),q,smoothstep(0.,.008,abs(s)));o=mix(c*.3*sh,q,d.a);}
+float head=max(dot(m,L),0.);float sh=mix(mix(1.15*head+.12,.97,xa),1.25*max(dot(m,sun),0.)*smoothstep(-.06,.05,dot(n,sun))+.05,sunOn*(1.-data));
+vec4 d=texture2D(tD,vu);vec3 o=c*sh;if(data>.5){float k=.62+.5*head;vec3 q=d.rgb*k*mix(1.,clamp(xl/l,.35,1.35)*.9,xa);float s=dot(n,sun);if(sunOn>.5)q=mix(vec3(1.),q,smoothstep(0.,.008,abs(s)));o=mix(c*.3*sh,q,d.a);}
 gl_FragColor=vec4(o,1.);}`;
 const PANEL = 262; let R, scene, cam, mat, dataTex, queued = false;
 const vec = (lat, lon) => new THREE.Vector3(Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD), -Math.cos(lat * RAD) * Math.sin(lon * RAD));
@@ -108,7 +113,8 @@ function initGL() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(38, 1, .01, 50);
   dataTex = new THREE.DataTexture(px, W, H); dataTex.wrapS = THREE.RepeatWrapping; dataTex.magFilter = dataTex.minFilter = THREE.LinearFilter;
   const flat = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); flat.needsUpdate = true;
-  mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { tC: { value: flat }, tR: { value: flat }, tD: { value: dataTex }, photo: { value: 1 }, relief: { value: 1 }, data: { value: 0 }, sunOn: { value: 0 }, sun: { value: new THREE.Vector3(1, 0, 0) }, eye: { value: new THREE.Vector3() } } });
+  mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { tC: { value: flat }, tR: { value: flat }, tD: { value: dataTex }, tX: { value: null }, box: { value: new THREE.Vector4(0, 0, 1, 1) }, xOn: { value: 0 }, photo: { value: 1 }, relief: { value: 1 }, data: { value: 0 }, sunOn: { value: 0 }, sun: { value: new THREE.Vector3(1, 0, 0) }, eye: { value: new THREE.Vector3() } } });
+  X.tex = new THREE.CanvasTexture(X.c); X.tex.generateMipmaps = false; X.tex.minFilter = THREE.LinearFilter; mat.uniforms.tX.value = X.tex;
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), mat));
 }
 const tex = u => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = R.capabilities.getMaxAnisotropy(); ok(t); }, undefined, () => no(Error(u))));
@@ -117,6 +123,21 @@ for (const s of SITES) { s.v = window.THREE ? vec(s.lat, s.lon) : null; s.el = d
 S.site = SITES.find(s => s.n === "Apollo 11");
 const byPick = [...SITES].sort((a, b) => b.crew - a.crew);
 function siteAt(x, y) { if (!S.on.sites) return null; let best = null, d = 13; for (const s of byPick) if (s.xy) { const e = Math.hypot(s.xy[0] - x, s.xy[1] - y); if (e < d - .5) { d = e; best = s; } } return best; }
+/* ---- close-up photo: tiles from the 100 m mosaic, drawn into one texture around the middle of the view ---- */
+const X = { c: document.createElement("canvas"), got: new Map(), b: new Set(), key: "", timer: 0 }; X.c.width = X.c.height = 2048;
+function tile(n) { let t = X.got.get(n); if (!t) { t = new Image(); t.onload = () => { t.ok = true; later(60); }; t.src = `tiles/${n}.webp`; X.got.set(n, t); if (X.got.size > 60) X.got.delete(X.got.keys().next().value); } return t; }
+function later(ms) { clearTimeout(X.timer); X.timer = setTimeout(closeup, ms); }
+function density() { return $("gl").clientHeight / 2 / Math.tan(cam.fov / 2 * RAD) / (S.cam.d - 1) * RAD * R.getPixelRatio(); } // screen pixels per degree at the middle of the view
+function closeup() {
+  const c = $("gl"), want = Math.min(density(), 303), u = mat.uniforms; if (want < 20 || !S.on.photo) { if (u.xOn.value) { u.xOn.value = 0; X.key = ""; draw(); } return scale(); }
+  const size = Math.min(2048, Math.max(c.clientWidth, c.clientHeight) * R.getPixelRatio() * 1.35), dLat = Math.min(180, size / want), { lat, lon } = S.cam, top = Math.min(90, lat + dLat / 2), low = Math.max(-90, lat - dLat / 2);
+  const dLon = Math.min(360, dLat / Math.max(Math.cos(Math.min(89.9, Math.abs(lat) + dLat / 3) * RAD), .01)), west = dLon === 360 ? -180 : lon - dLon / 2, g = X.c.getContext("2d"), N = 2048;
+  const need = []; for (const [k, step, use] of [["a", 45, 1], ["b", 5.625, want > 50]]) if (use) for (let r = Math.floor((90 - top) / step); r * step < 90 - low; r++) for (let q = Math.floor((west + 180) / step); q * step - 180 < west + dLon; q++) { const n = `${r}_${mod(q, 360 / step)}`; if (k === "a" || X.b.has(n)) need.push([`${k}/${n}`, q * step - 180, 90 - r * step, step]); }
+  const ready = need.filter(t => tile(t[0]).ok), key = [west, top, dLon, ...ready.map(t => t[0])].join(); if (key === X.key) return scale(); if (!ready.length) return; X.key = key;
+  g.clearRect(0, 0, N, N); g.imageSmoothingQuality = "high"; for (const [n, a, b, step] of ready) { const x0 = Math.floor((a - west) / dLon * N), x1 = Math.ceil((a + step - west) / dLon * N), y0 = Math.floor((top - b) / (top - low) * N), y1 = Math.ceil((top - b + step) / (top - low) * N); g.drawImage(tile(n), x0, y0, x1 - x0, y1 - y0); }
+  u.box.value.set((west + 180) / 360, (low + 90) / 180, dLon / 360, (top - low) / 180); u.xOn.value = 1; X.tex.needsUpdate = true; draw(); scale();
+}
+function scale() { const { lat, lon } = S.cam, best = mat.uniforms.xOn.value < .5 || Math.abs(lat) > 77 ? 2670 : density() > 50 && sharpAt(lat, lon) ? 100 : 667; $("sharp").textContent = S.on.photo ? `Photo: ${best < 1000 ? best + " m" : "2.7 km"} per pixel` : ""; }
 function draw() { if (!queued) { queued = true; requestAnimationFrame(render); } }
 function project(v, w, h) { if (v.dot(cam.position) < 1.02) return null; const q = v.clone().project(cam); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; }
 function render() {
@@ -124,12 +145,12 @@ function render() {
   if (render.w !== w || render.h !== h) { R.setSize(w, h, false); render.w = w; render.h = h; cam.aspect = w / h; }
   const wide = innerWidth > 960; cam.fov = w < h ? 38 * Math.min(1.5, h / w) : 38; wide ? cam.setViewOffset(w, h, -PANEL / 2, 0, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix();
   cam.position.copy(vec(S.cam.lat, S.cam.lon)).multiplyScalar(S.cam.d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
-  const u = mat.uniforms; u.eye.value.copy(cam.position); u.sun.value.copy(vec(0, S.sub)); u.photo.value = +S.on.photo; u.relief.value = +S.on.relief; u.sunOn.value = +S.on.sun; u.data.value = S.layer ? 1 : 0;
+  const u = mat.uniforms; u.eye.value.copy(cam.position); u.sun.value.copy(vec(0, S.sub)); u.photo.value = +S.on.photo; u.relief.value = +S.on.relief; u.sunOn.value = +S.on.sun; u.data.value = S.layer ? 1 : 0; const cs = `${S.cam.lat},${S.cam.lon},${S.cam.d},${w},${S.on.photo}`; if (cs !== X.cs) { X.cs = cs; later(140); }
   R.render(scene, cam);
   const pb = $("panel").offsetTop + $("panel").offsetHeight, boxes = [], hit = (x, y, hw) => boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 16), first = s => (s === S.site) * 4 + (s === S.hover) * 2 + s.crew;
   for (const s of SITES) { s.xy = S.on.sites ? project(s.v, w, h) : null; if (s.xy && wide && s.xy[0] < PANEL && s.xy[1] < pb) s.xy = null; s.el.hidden = !s.xy; if (s.xy) { s.el.style.transform = `translate(${s.xy[0]}px,${s.xy[1]}px)`; boxes.push([s.xy[0], s.xy[1], 6]); } }
   for (const s of [...SITES].sort((a, b) => first(b) - first(a))) { s.lb.hidden = true; if (!s.xy) continue; const hw = s.n.length * 3.3 + 5, side = [1, -1].find(k => { const x = s.xy[0] + k * (hw + 11); return x - hw > 0 && x + hw < w && !hit(x, s.xy[1], hw); }) ?? (first(s) > 1 ? 1 : 0); if (!side) continue; const x = s.xy[0] + side * (hw + 11); boxes.push([x, s.xy[1], hw]); s.lb.hidden = false; s.lb.style.transform = `translate(${x}px,${s.xy[1]}px) translate(-50%,-50%)`; }
-  let used = 0; const R1 = h / 2 / Math.tan(cam.fov / 2 * RAD) / Math.sqrt(S.cam.d ** 2 - 1), px = p => p.km / 1737.4 * R1;
+  let used = 0; const R1 = h / 2 / Math.tan(cam.fov / 2 * RAD) / Math.min(Math.sqrt(S.cam.d ** 2 - 1), (S.cam.d - 1) * 1.35), px = p => p.km / 1737.4 * R1;
   if (S.on.names || S.place) for (const p of S.place ? [S.place, ...PLACES] : PLACES) {
     const me = p === S.place, big = px(p); if (used === pool.length || !me && big < 26) break; if (me && used || !me && (!S.on.names || p.kind === "sea" ? big < 40 : big < (wide ? 34 : 44))) continue;
     if (!S.on.names && !me) break; const q = project(p.v, w, h), t = called(p), hw = t.length * 3.2 + 4, y = me ? q && q[1] + 20 : q && q[1]; if (!q) continue;
@@ -216,6 +237,16 @@ function landing(p) {
   const m = s.smp, src = m?.src || LAB, off = m && p.lp ? m.fe - p.fe : 0;
   return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.fe.toFixed(1)} wt%${Math.abs(off) > 3 ? `, which is ${Math.abs(off).toFixed(1)} ${off > 0 ? "lower" : "higher"} than the lab value. Orbital values average many kilometers of ground` : ""}</dd></div>` : ""}</dl>` : ""}${go}</div>`;
 }
+/* ---- published studies: matched by title to places and landing sites (pipeline/papers.py) ---- */
+const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function studies() {
+  const by = G.papers.by, v = vec(S.lat, S.lon), far = p => Math.acos(clamp(v.dot(p.v), -1, 1)) * 1737.4, groups = [], add = (key, name) => { if (by[key] && groups.length < 3 && !groups.some(g => g[0] === key)) groups.push([key, name]); };
+  if (S.site) add("@" + S.site.n, S.site.n); if (S.place) add(S.place.n, called(S.place));
+  if (!S.site) for (const s of SITES) if (far(s) < 40) add("@" + s.n, s.n);
+  for (const p of PLACES.filter(p => by[p.n] && far(p) < p.km / 2).sort((a, b) => a.km - b.km)) add(p.n, called(p));
+  let lead = ""; if (!groups.length) { const p = PLACES.filter(p => by[p.n]).map(p => [far(p) - p.km / 2, p]).sort((a, b) => a[0] - b[0])[0]; lead = `<p>We found no study that names this spot in its title. The nearest studied place is ${esc(called(p[1]))}, about ${Math.round(p[0])} km away.</p>`; add(p[1].n, called(p[1])); }
+  return `<div class="blk" id="studies"><h3>Published studies</h3>${lead}${groups.map(([k, name], i) => { const [n, ...ids] = by[k]; return `<details${i ? "" : " open"}><summary>${esc(name)}: ${n} ${n === 1 ? "study" : "studies"}</summary><ul class="papers">${ids.map(j => { const [t, first, au, year, src, id, cites] = G.papers.papers[j]; return `<li><a href="${esc(/^W\d+$/.test(id) ? "https://openalex.org/" + id : "https://doi.org/" + encodeURI(id))}" target="_blank" rel="noopener">${esc(t)}</a><span>${esc([first && first + (au > 1 ? ` and ${au - 1} other${au > 2 ? "s" : ""}` : ""), year, src].filter(Boolean).join(", "))}. Cited ${cites} time${cites === 1 ? "" : "s"}.</span></li>`; }).join("")}</ul>${n > ids.length ? `<p>Showing the most cited, plus the most cited since 2019.</p>` : ""}</details>`; }).join("")}</div>`;
+}
 let P;
 function panel() {
   if (!G.ready) return; P = spot(); const p = P, m = p.mat, n = near(S.lat, S.lon), f = x => x.toFixed(1), has = p.tn && p.tx;
@@ -238,6 +269,7 @@ ${m ? `<div><dt>Closest simulant ${T.e}</dt><dd><b>${m.sim.n}</b>, a ${m.sim.kin
 <div><dt>Simulant mismatch</dt><dd>FeO ${f(m.sim.feo)} against ${f(m.fe)} here; TiO₂ ${f(m.sim.ti)} against ${f(m.ti)}; Al₂O₃ ${f(m.sim.al)} against ${f(m.al)} wt%</dd></div>` : ""}</dl>
 ${m ? `<p>Matched on chemistry only, among four common simulants. Grain size, glass and strength are not compared. Simulant data: ${m.sim.src}.</p>` : ""}
 <div class="lim"><label>Your chamber, coldest (K)<input id="cLo" type="number" min="3" max="1000" value="${S.lim.lo}"></label><label>Your chamber, hottest (K)<input id="cHi" type="number" min="3" max="1000" value="${S.lim.hi}"></label></div><div class="verdict" id="ver" role="status">${verdict(p)}</div></div>
+${studies()}
 `;
   $("body").querySelectorAll("[data-site]").forEach(b => b.onclick = () => goSite(SITES[b.dataset.site]));
   for (const [i, k] of [["cLo", "lo"], ["cHi", "hi"]]) $(i).oninput = e => { S.lim[k] = e.target.value === "" ? NaN : +e.target.value; $("ver").textContent = verdict(P); try { localStorage.moonLim = JSON.stringify(S.lim); } catch {} };
@@ -250,7 +282,8 @@ function now() {
   const v = $("tc").viewBox.baseVal, x = 30 + h / 24 * (v.width - 34); $("tl").setAttribute("x1", x); $("tl").setAttribute("x2", x); $("td").setAttribute("visibility", k === null ? "hidden" : "visible"); if (k !== null) { $("td").setAttribute("cx", x); $("td").setAttribute("cy", 6 + (1 - k / 400) * 96); }
 }
 function goSite(s, fly = true) { if (!S.on.sites) toggle("tSites", "sites"); select(s.lat, s.lon, fly, s); }
-function goPlace(p) { select(p.lat, p.lon, false, null, p); const room = $("gl").clientHeight / 2 / Math.tan(19 * RAD); look(p.lat, p.lon, clamp(Math.hypot(1, p.km / 1737.4 * room / 150), 1.3, FIT)); }
+function goPlace(p) { select(p.lat, p.lon, false, null, p); look(p.lat, p.lon, clamp(1 + p.km / 1737.4 * 2.2, sharpAt(p.lat, p.lon) ? 1.05 : 1.15, FIT)); }
+function sharpAt(lat, lon) { return X.b.has(`${Math.floor((90 - lat) / 5.625)}_${mod(Math.floor((lon + 180) / 5.625), 64)}`); }
 function select(lat, lon, fly, site = null, place = null) { S.site = site; S.place = place; S.lat = clamp(lat, -90, 90); S.lon = wrap(lon); if (fly) look(S.lat, S.lon); $("side").querySelector(".sbody").scrollTop = 0; panel(); draw(); }
 function setHour(h) { S.sub = wrap(S.lon - (h - 12) * 15); if (timed()) paint(); now(); draw(); }
 const still = matchMedia("(prefers-reduced-motion:reduce)"); let anim = 0;
@@ -259,7 +292,7 @@ function look(lat, lon, d = S.cam.d) { cancelAnimationFrame(anim); const a = { .
 
 /* ---- input ---- */
 function pick(x, y) { const b = $("gl").getBoundingClientRect(), r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), cam); const p = r.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), 1), new THREE.Vector3()); return p && [Math.asin(clamp(p.y, -1, 1)) / RAD, Math.atan2(-p.z, p.x) / RAD]; }
-const ptr = new Map(); let FIT = 3.4, moved = 0, pinch = 0; const gl = $("gl"), zoom = f => { S.cam.d = clamp(1 + (S.cam.d - 1) * f, 1.15, 6); draw(); };
+const ptr = new Map(); let FIT = 3.4, moved = 0, pinch = 0; const gl = $("gl"), zoom = f => { S.cam.d = clamp(1 + (S.cam.d - 1) * f, 1.035, 6); draw(); };
 gl.onpointerdown = e => { cancelAnimationFrame(anim); gl.setPointerCapture(e.pointerId); if (!ptr.size) moved = 0; ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; };
 gl.onpointermove = e => { const o = ptr.get(e.pointerId); if (!o) { const q = R && pick(e.clientX, e.clientY); $("telem").textContent = q ? `${coord(q[0], "N", "S")}  ${coord(q[1], "E", "W")}` : ""; const b = gl.getBoundingClientRect(), s = siteAt(e.clientX - b.left, e.clientY - b.top); if (s !== S.hover) { S.hover = s; gl.style.cursor = s ? "pointer" : ""; draw(); } return; } const dx = e.clientX - o[0], dy = e.clientY - o[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; } const k = (S.cam.d - 1) * 40 / gl.clientHeight; S.cam.lon = wrap(S.cam.lon - dx * k / Math.max(.25, Math.cos(S.cam.lat * RAD))); S.cam.lat = clamp(S.cam.lat + dy * k, -89, 89); draw(); };
@@ -281,7 +314,7 @@ function fill(k) {
 }
 function syncPick() { if (S.site) { fill("landing"); $("pickName").value = SITES.indexOf(S.site); } else if (S.place) { fill(kindOf(S.place)); $("pickName").value = PLACES.indexOf(S.place); } else $("pickName").value = ""; }
 $("pickKind").onchange = e => fill(e.target.value);
-$("pickName").onchange = e => { const v = e.target.value; if (v === "" || !G.ready) return; $("pickName").dataset.k === "landing" ? goSite(SITES[v]) : goPlace(PLACES[v]); };
+$("pickName").onchange = e => { const v = e.target.value; if (v === "" || !G.ready) return; $("pickName").dataset.k === "landing" ? (goSite(SITES[v], false), look(SITES[v].lat, SITES[v].lon, sharpAt(SITES[v].lat, SITES[v].lon) ? 1.08 : 1.2)) : goPlace(PLACES[v]); };
 $("goto").onsubmit = e => { e.preventDefault(); const [a, b] = ["iLat", "iLon"].map(i => { const t = $(i).value.trim().toUpperCase().replace("−", "-"), n = parseFloat(t); return /[SW]\s*$/.test(t) ? -Math.abs(n) : n; }), bad = !(Math.abs(a) <= 90 && b >= -180 && b <= 360); $("gerr").hidden = !bad; $("gerr").textContent = "Use a latitude from −90 to 90 and a longitude from −180 to 360."; if (!bad && G.ready) select(a, b, true); };
 $("hour").oninput = e => setHour(+e.target.value);
 let timer = 0; $("play").onclick = () => { if (timer) { clearInterval(timer); timer = 0; } else timer = setInterval(() => setHour(mod(hourAt(S.lon) + .25, 24)), 120); $("play").textContent = timer ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", !!timer); };
@@ -294,6 +327,7 @@ new ResizeObserver(() => { draw(); }).observe($("stage"));
   let done = 0; const jobs = [["tC", "color.jpg"], ["tR", "relief.jpg"]].map(([u, f]) => tex("data/" + f).then(t => { mat.uniforms[u].value = t; draw(); }));
   for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp", "ce2", ["ce2d", "ce2_diff"], ["feoJ", "feo_jp"], ["fill", "temp_fill"]].map(k => [k].flat())) jobs.push(grid(`data/${k.at(-1)}.png`).then(g => { G[k[0]] = g; }));
   jobs.push(fetch("data/lp2deg.csv").then(r => { if (!r.ok) throw Error("lp2deg"); return r.text(); }).then(t => { G.lp = t.trim().split(/\r?\n/).slice(1).map(r => r.split(",").map(Number)); }));
+  for (const [k, u, f] of [["papers", "data/papers.json", x => x], ["b", "tiles/b.json", x => X.b = new Set(x)]]) jobs.push(fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); }).then(x => { G[k] = f(x); }));
   jobs.push(fetch("data/places.csv").then(r => { if (!r.ok) throw Error("places"); return r.text(); }).then(t => { PLACES = csv(t).slice(1).map(([kind, n, lat, lon, km, o]) => ({ kind, n, lat: +lat, lon: +lon, km: +km, o, v: vec(+lat, +lon) })); draw(); }));
   jobs.forEach(j => j.then(() => { $("load").textContent = `Loading the Moon: ${++done} of ${jobs.length} files`; }, () => {}));
   try { await Promise.all(jobs); } catch (e) { $("load").textContent = `A data file didn't load (${e.message}). Reload the page to try again.`; return; }
