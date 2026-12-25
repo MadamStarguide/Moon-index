@@ -1,0 +1,714 @@
+{
+ "Apollo 11": {
+  "crew": "Neil Armstrong and Buzz Aldrin on the surface, Michael Collins in orbit",
+  "out": "2 h 31 min",
+  "trips": "1 walk",
+  "stay": "21 h 36 min",
+  "kg": 21.6,
+  "goal": "Land people on the Moon for the first time and bring them home. Armstrong and Aldrin made one walk close to the lander to set up experiments and collect rocks.",
+  "best": [
+   [
+    "Biggest surprise",
+    "The ground was packed almost solid. Aldrin hammered hard, but the sample tubes went only about 20 cm down.",
+    "https://apollojournals.org/alsj/a11/a11.summary.html"
+   ],
+   [
+    "Farthest point",
+    "Little West crater, about 60 m away. Armstrong hurried there and back in 3 min 15 s to take pictures.",
+    "https://apollojournals.org/alsj/a11/a11.clsout.html"
+   ],
+   [
+    "Funniest moment",
+    "\"Adios, amigo,\" Aldrin told Armstrong as he climbed back up the ladder. It was probably the first Spanish spoken on the Moon.",
+    "https://apollojournals.org/alsj/a11/a11.clsout.html"
+   ],
+   [
+    "Closest call",
+    "Armstrong had to fly past a field of boulders. He landed with about 45 seconds of fuel left.",
+    "https://apollojournals.org/alsj/a11/a11.summary.html"
+   ]
+  ],
+  "stops": [
+   [
+    "TV camera",
+    "TV camera",
+    null,
+    "They moved the camera about 15 m from the lander so people on Earth could watch.",
+    "https://apollojournals.org/alsj/a11/a11.summary.html"
+   ],
+   [
+    "Seismometer",
+    "Experiments",
+    null,
+    "Aldrin set up a detector for moonquakes. Beside it stands a mirror that scientists on Earth aim lasers at to measure the distance to the Moon.",
+    "https://apollojournals.org/alsj/a11/a11.clsout.html"
+   ],
+   [
+    "Little West Crater",
+    "Little West crater",
+    null,
+    "A crater about 30 m wide. Armstrong's trail to it is the thin dark line you can see in the photo.",
+    "https://apollojournals.org/alsj/a11/a11.clsout.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a11/a11prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a11/a11.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a11/a11.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://ntrs.nasa.gov/citations/19700008096"
+   ]
+  ]
+ },
+ "Apollo 12": {
+  "crew": "Pete Conrad and Alan Bean on the surface, Dick Gordon in orbit",
+  "out": "7 h 45 min",
+  "trips": "2 walks",
+  "stay": "31 h 31 min",
+  "kg": 34.4,
+  "goal": "Prove that a crew could land on an exact spot. They aimed for Surveyor 3, a robot that had been on the Moon since 1967, and came down within walking distance.",
+  "best": [
+   [
+    "Best find",
+    "Surveyor 3 itself. They cut off its camera and other parts, which had sat on the Moon for 31 months, and brought them home.",
+    "https://apollojournals.org/alsj/a12/a12.summary.html"
+   ],
+   [
+    "Longest stop",
+    "Surveyor 3, about 45 minutes.",
+    "https://apollojournals.org/alsj/a12/a12.surveyor.html"
+   ],
+   [
+    "Farthest point",
+    "Sharp crater, about 440 m from the lander.",
+    "https://apollojournals.org/alsj/a12/a12.sharp.html"
+   ],
+   [
+    "Funniest moment",
+    "Conrad smuggled a camera timer aboard so they could both be in one photo with Surveyor 3. When the time came, they couldn't find it in the tool bag.",
+    "https://apollojournals.org/alsj/a12/a12.surveyor.html"
+   ],
+   [
+    "Closest call",
+    "Lightning hit the rocket twice in the first minute after launch and tripped almost every circuit breaker in the capsule. The crew got everything running again.",
+    "https://apollojournals.org/alsj/a12/a12.summary.html"
+   ],
+   [
+    "What broke",
+    "The TV camera. Bean pointed it at the Sun by accident, and the picture was lost for the rest of the mission.",
+    "https://apollojournals.org/alsj/a12/a12.tvtrbls.html"
+   ]
+  ],
+  "stops": [
+   [
+    "Middle Crescent Crater",
+    "Middle Crescent crater",
+    20,
+    "The rock stop on walk 1. They found glass beads here.",
+    "https://apollojournals.org/alsj/a12/a12.summary.html"
+   ],
+   [
+    "Head Crater",
+    "Head crater",
+    null,
+    "Conrad dug a trench and found light gray soil under the dark top layer. He also rolled a rock down the crater wall to test the moonquake detector, which didn't notice.",
+    "https://apollojournals.org/alsj/a12/a12.head_bench.html"
+   ],
+   [
+    "Bench Crater",
+    "Bench crater",
+    null,
+    "Big boulders and melted-looking rock lay at the bottom, but the sides were too steep to climb down. They took a 1.9 kg rock from the rim.",
+    "https://apollojournals.org/alsj/a12/a12.head_bench.html"
+   ],
+   [
+    "Sharp Crater",
+    "Sharp crater",
+    null,
+    "A small, fresh crater about 12 m wide, with bright, soft ground around it.",
+    "https://apollojournals.org/alsj/a12/a12.sharp.html"
+   ],
+   [
+    "Halo Crater",
+    "Halo crater",
+    null,
+    "They hammered in a double sample tube and picked up glass beads.",
+    "https://apollojournals.org/alsj/a12/a12.halo.html"
+   ],
+   [
+    "@Surveyor 3",
+    "Surveyor 3",
+    45,
+    "The robot had turned brown with dust. They cut off its camera, scoop and other parts with bolt cutters.",
+    "https://apollojournals.org/alsj/a12/a12.surveyor.html"
+   ],
+   [
+    "Block Crater",
+    "Block crater",
+    null,
+    "A quick last stop for chunks of solid lava, some of them 1 m across.",
+    "https://apollojournals.org/alsj/a12/a12.summary.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a12/a12prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a12/a12.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a12/a12.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://ntrs.nasa.gov/citations/19760072997"
+   ]
+  ]
+ },
+ "Apollo 14": {
+  "crew": "Alan Shepard and Edgar Mitchell on the surface, Stuart Roosa in orbit",
+  "out": "9 h 23 min",
+  "trips": "2 walks",
+  "stay": "33 h 31 min",
+  "kg": 42.3,
+  "goal": "Explore the Fra Mauro hills, where Apollo 13 was meant to land. Cone crater had dug up deep, old rock there, and they climbed toward its rim to collect some.",
+  "best": [
+   [
+    "Best find",
+    "Big Bertha, a 9 kg rock Shepard picked up near Cone crater. One chip inside may have come from the early Earth, but scientists still disagree about that.",
+    "https://doi.org/10.1016/j.epsl.2019.01.010"
+   ],
+   [
+    "Longest stop",
+    "Station G, 36 minutes.",
+    "https://ntrs.nasa.gov/citations/20010008244"
+   ],
+   [
+    "Farthest point",
+    "Station C prime, 1.4 km from the lander.",
+    "https://apollojournals.org/alsj/a14/a14.conegeo.html"
+   ],
+   [
+    "Funniest moment",
+    "Shepard hit two golf balls with a club head fixed to a sampling tool. He said one went \"miles and miles and miles\". Photos later showed it went about 40 yards.",
+    "https://www.usga.org/content/usga/home-page/articles/2021/02/shepard-moon-club-50th-anniversary-usga-museum.html"
+   ],
+   [
+    "Near miss",
+    "They turned back about 30 m from the rim of Cone crater without knowing how close they were. They never saw inside it.",
+    "https://apollojournals.org/alsj/a14/a14.summary.html"
+   ]
+  ],
+  "stops": [
+   [
+    "Station A",
+    "Start of the climb",
+    32,
+    "They took rocks, photos and a magnetic field reading.",
+    "https://apollojournals.org/alsj/a14/a14.staA.html"
+   ],
+   [
+    "Station C'",
+    "A ridge near Cone crater",
+    16,
+    "Shepard thought this ridge was the crater rim. It wasn't, and they couldn't see over the top.",
+    "https://apollojournals.org/alsj/a14/a14.conegeo.html"
+   ],
+   [
+    "Station C1",
+    "Closest to Cone crater",
+    6,
+    "This is where Shepard picked up Big Bertha.",
+    "https://apollojournals.org/alsj/a14/a14.conegeo.html"
+   ],
+   [
+    "Station F",
+    "On the way back",
+    3,
+    "One handful of soil and a set of photos.",
+    "https://apollojournals.org/alsj/a14/a14.stafg.html"
+   ],
+   [
+    "Station G",
+    "Near North Triplet crater",
+    36,
+    "Shepard dug a trench about 45 cm deep, but the walls kept falling in. Mitchell's sample tube hit solid rock.",
+    "https://apollojournals.org/alsj/a14/a14.stafg.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a14/a14prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a14/a14.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a14/a14.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://apollojournals.org/alsj/a14/a14mr.html"
+   ]
+  ]
+ },
+ "Apollo 15": {
+  "crew": "Dave Scott and Jim Irwin on the surface, Al Worden in orbit",
+  "out": "18 h 35 min",
+  "trips": "3 drives",
+  "stay": "66 h 55 min",
+  "kg": 77.3,
+  "goal": "The first long stay, and the first car on the Moon. They came to find old crust in the mountains and to study Hadley Rille, a winding valley cut into the lava plain.",
+  "best": [
+   [
+    "Best find",
+    "The Genesis Rock, a pale piece of the Moon's first crust. NASA puts its age at about 4 billion years.",
+    "https://science.nasa.gov/moon/moon-rocks/genesis-rock/"
+   ],
+   [
+    "Longest stop",
+    "Station 8 beside the experiments, 70 minutes, much of it spent drilling. The longest stop for rocks was station 6, at 65 minutes.",
+    "https://ntrs.nasa.gov/citations/20010008244"
+   ],
+   [
+    "Farthest point",
+    "Station 6 on the mountainside, 5.0 km from the lander.",
+    "https://apollojournals.org/alsj/a15/a15.sta6abv.html"
+   ],
+   [
+    "Funniest moment",
+    "Scott wanted a rock, but there was no time for another stop. He pretended to fix his seat belt and grabbed it. It's now called the Seatbelt Basalt.",
+    "https://apollojournals.org/alsj/a15/a15.trvlm1.html"
+   ],
+   [
+    "Famous moment",
+    "Scott dropped a hammer and a falcon feather together. With no air to slow the feather, they landed at the same time.",
+    "https://apollojournals.org/alsj/a15/a15.clsout3.html"
+   ],
+   [
+    "What went wrong",
+    "The drill jammed in the hard-packed soil. Scott sprained his shoulder getting the long sample tube out.",
+    "https://apollojournals.org/alsj/a15/a15.summary.html"
+   ]
+  ],
+  "stops": [
+   [
+    "Station 1",
+    "Elbow crater",
+    12,
+    "The first stop anyone made by car on the Moon. They sampled outward from the edge of the crater.",
+    "https://apollojournals.org/alsj/a15/a15.elbow.html"
+   ],
+   [
+    "Station 2",
+    "Near St. George crater",
+    51,
+    "They sampled a boulder about 1 m wide, 50 m up the mountainside.",
+    "https://apollojournals.org/alsj/a15/a15.sta2.html"
+   ],
+   [
+    "Station 6",
+    "Lower slope of Mount Hadley Delta",
+    65,
+    "A trench, a sample tube and many small rocks from the mountainside.",
+    "https://apollojournals.org/alsj/a15/a15.sta6abv.html"
+   ],
+   [
+    "Station 6A",
+    "The green boulder",
+    21,
+    "Irwin noticed that this rock looked green. Part of the color comes from tiny glass beads. The car started to slide on the soft slope.",
+    "https://apollojournals.org/alsj/a15/a15.sta6a.html"
+   ],
+   [
+    "Station 7",
+    "Spur crater",
+    50,
+    "They found the Genesis Rock here, about 15 minutes after they arrived.",
+    "https://apollojournals.org/alsj/a15/a15.spur.html"
+   ],
+   [
+    "Station 4",
+    "Dune crater",
+    17,
+    "They chipped pieces off a dark lava boulder on the way home.",
+    "https://apollojournals.org/alsj/a15/a15.trvsta4.html"
+   ],
+   [
+    null,
+    "Station 8, the experiments",
+    70,
+    "Drilling for the heat experiment and a deep sample tube.",
+    "https://apollojournals.org/alsj/a15/a15.sta8.html"
+   ],
+   [
+    "Station 9",
+    "A fresh crater by the rille",
+    15,
+    "Soft ground covered in what the crew called \"instant rock\", soil pressed into clods by the impact.",
+    "https://apollojournals.org/alsj/a15/a15.sta9.html"
+   ],
+   [
+    "Station 9A",
+    "Edge of Hadley Rille",
+    55,
+    "They sampled a ledge of solid rock near the top of the valley wall, where layers of old lava show.",
+    "https://apollojournals.org/alsj/a15/a15.rille.html"
+   ],
+   [
+    "Station 10",
+    "Farther along the rille",
+    12,
+    "More rocks, and photos of the far wall from a second angle.",
+    "https://apollojournals.org/alsj/a15/a15.sta10.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a15/a15prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a15/a15.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a15/a15.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://ntrs.nasa.gov/citations/19720021182"
+   ]
+  ]
+ },
+ "Apollo 16": {
+  "crew": "John Young and Charlie Duke on the surface, Ken Mattingly in orbit",
+  "out": "20 h 14 min",
+  "trips": "3 drives",
+  "stay": "71 h 2 min",
+  "kg": 95.7,
+  "goal": "Visit the bright highlands and check whether volcanoes built them. Scientists expected lava.",
+  "best": [
+   [
+    "Best find",
+    "No lava. Nearly every rock was rubble welded together by impacts, so scientists had to rethink how the highlands formed.",
+    "https://apollojournals.org/alsj/a16/a16.summary.html"
+   ],
+   [
+    "Biggest rock",
+    "Big Muley, 11.7 kg, the largest rock any Apollo crew brought back. It's named after Bill Muehlberger, who led the geology team.",
+    "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a16/a16BigMuley61016.pdf"
+   ],
+   [
+    "Longest stop",
+    "Station 11 at North Ray crater, 85 minutes.",
+    "https://ntrs.nasa.gov/citations/20010008244"
+   ],
+   [
+    "Farthest point",
+    "Station 11 too, 4.4 km from the lander.",
+    "https://apollojournals.org/alsj/a16/a16.sta11.html"
+   ],
+   [
+    "Funniest moment",
+    "Orange juice leaked inside Duke's helmet. \"I wouldn't give you two cents for that orange juice as a hair tonic,\" he said.",
+    "https://apollojournals.org/alsj/a16/a16.summary.html"
+   ],
+   [
+    "Closest call",
+    "Duke jumped as high as he could for the TV camera, tipped over and landed on his life-support backpack. He was fine.",
+    "https://apollojournals.org/alsj/a16/a16.clsout3.html"
+   ],
+   [
+    "What broke",
+    "Young's foot caught a cable and tore it loose, which ended the heat experiment.",
+    "https://apollojournals.org/alsj/a16/a16.heatflow.html"
+   ],
+   [
+    "Left behind",
+    "Duke left a photo of his family on the ground.",
+    "https://apollojournals.org/alsj/a16/a16.clsout3.html"
+   ]
+  ],
+  "stops": [
+   [
+    "Station 1",
+    "Plum crater",
+    51,
+    "Duke picked up Big Muley here.",
+    "https://apollojournals.org/alsj/a16/a16.sta1.html"
+   ],
+   [
+    "Station 2",
+    "Buster crater",
+    27,
+    "Rocks, and a reading of the magnetic field.",
+    "https://apollojournals.org/alsj/a16/a16.sta2.html"
+   ],
+   [
+    "Station 4",
+    "Cinco craters on Stone Mountain",
+    58,
+    "About 130 m above the lander. \"What a place! What a view,\" Duke said.",
+    "https://apollojournals.org/alsj/a16/a16.sta4.html"
+   ],
+   [
+    "Station 5",
+    "Lower on Stone Mountain",
+    49,
+    "Young found a rock that wasn't welded rubble, which was rare here.",
+    "https://apollojournals.org/alsj/a16/a16.sta5.html"
+   ],
+   [
+    "Station 6",
+    "Foot of Stone Mountain",
+    23,
+    "Rocks and soil from the base of the mountain.",
+    "https://apollojournals.org/alsj/a16/a16.sta6.html"
+   ],
+   [
+    "Station 8",
+    "A streak from South Ray crater",
+    68,
+    "White soil lay under the gray. They think South Ray crater threw this material here.",
+    "https://apollojournals.org/alsj/a16/a16.sta8.html"
+   ],
+   [
+    "Station 9",
+    "An untouched patch",
+    37,
+    "They tipped over a boulder to sample the soil it had been sheltering.",
+    "https://apollojournals.org/alsj/a16/a16.sta9.html"
+   ],
+   [
+    null,
+    "Station 10, the experiments",
+    27,
+    "Sample tubes, and tests of how firm the soil is.",
+    "https://apollojournals.org/alsj/a16/a16.sta10.html"
+   ],
+   [
+    "Station 11",
+    "North Ray crater",
+    85,
+    "They walked to House Rock, which is about 12 m tall. The crater walls were so steep that they kept back from the edge.",
+    "https://apollojournals.org/alsj/a16/a16.house_rock.html"
+   ],
+   [
+    "Station 13",
+    "Shadow Rock",
+    29,
+    "Duke reached under a boulder for soil that had probably never seen sunlight.",
+    "https://apollojournals.org/alsj/a16/a16.sta13.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a16/a16prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a16/a16.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a16/a16.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://ntrs.nasa.gov/citations/19720026127"
+   ]
+  ]
+ },
+ "Apollo 17": {
+  "crew": "Gene Cernan and Harrison \"Jack\" Schmitt on the surface, Ron Evans in orbit",
+  "out": "22 h 4 min",
+  "trips": "3 drives",
+  "stay": "75 h",
+  "kg": 110.5,
+  "goal": "Explore a deep valley with old mountains on both sides and signs of volcanoes on its floor. Schmitt was a geologist, the only one to visit the Moon. Nobody has walked there since.",
+  "best": [
+   [
+    "Best find",
+    "Orange soil. It's tiny glass beads from a volcanic fire fountain about 3.6 billion years ago.",
+    "https://www.usgs.gov/media/images/sample-74220-unusual-soil-sample-was-discovered-shorty-crater-during-apollo-17-mission"
+   ],
+   [
+    "Longest stop",
+    "Station 6 at the split boulder, 71 minutes.",
+    "https://ntrs.nasa.gov/citations/20010008244"
+   ],
+   [
+    "Farthest point",
+    "Station 2, 7.4 km from the lander in a straight line. No other crew went this far from theirs.",
+    "https://apollojournals.org/alsj/a17/a17.sta2.html"
+   ],
+   [
+    "Funniest moment",
+    "After Schmitt took a tumble, mission control said the Houston Ballet had been calling for him. He answered with two big ballet hops and fell over again.",
+    "https://apollojournals.org/alsj/a17/a17.trvsta4.html"
+   ],
+   [
+    "Best repair",
+    "Cernan's hammer tore off a fender, and the wheel threw dust over everything. Mission control worked out a paper replacement overnight, and the crew clamped it on.",
+    "https://apollojournals.org/alsj/a17/a17.outcam.html"
+   ]
+  ],
+  "stops": [
+   [
+    "Station 1",
+    "Near Steno crater",
+    33,
+    "Dark lava rock. They were running late, so they stopped about 150 m short of the crater.",
+    "https://apollojournals.org/alsj/a17/a17.sta1.html"
+   ],
+   [
+    "Station 2",
+    "Foot of the South Massif",
+    66,
+    "Three boulders that had come down the mountain. A piece of one was dated to about 4.6 billion years.",
+    "https://apollojournals.org/alsj/a17/a17.sta2.html"
+   ],
+   [
+    "Station 3",
+    "Ballet crater, on the old landslide",
+    37,
+    "Mostly welded rubble from the mountain, and Schmitt's ballet.",
+    "https://apollojournals.org/alsj/a17/a17.trvsta4.html"
+   ],
+   [
+    "Station 4",
+    "Shorty crater",
+    36,
+    "\"There is orange soil!\" Schmitt said. An impact had dug the glass beads up from below.",
+    "https://apollojournals.org/alsj/a17/a17.sta4.html"
+   ],
+   [
+    "Station 5",
+    "Camelot crater",
+    31,
+    "Lava boulders full of gas bubbles.",
+    "https://apollojournals.org/alsj/a17/a17.sta5.html"
+   ],
+   [
+    "Station 6",
+    "The split boulder",
+    71,
+    "A boulder about 18 m long rolled down the mountain, left a track you can still trace and broke into five pieces.",
+    "https://apollojournals.org/alsj/a17/a17.sta6.html"
+   ],
+   [
+    "Station 7",
+    "Farther along the North Massif",
+    22,
+    "A 3 m boulder with thin veins of rock that was once melted.",
+    "https://apollojournals.org/alsj/a17/a17.sta7.html"
+   ],
+   [
+    "Station 8",
+    "Sculptured Hills",
+    48,
+    "A glass-coated piece of old crust, thrown in from somewhere else. Schmitt kicked it to make it roll, then pretended to ski downhill.",
+    "https://apollojournals.org/alsj/a17/a17.sta8.html"
+   ],
+   [
+    "Station 9",
+    "Van Serg crater",
+    56,
+    "They expected lava and found soil that impacts had pressed into rock.",
+    "https://apollojournals.org/alsj/a17/a17.sta9.html"
+   ]
+  ],
+  "links": [
+   [
+    "Mission briefing",
+    "The press kit NASA gave reporters before launch",
+    "https://apollojournals.org/alsj/a17/a17prskit.html"
+   ],
+   [
+    "Mission log",
+    "Every step and word on the surface, with the crew's own comments",
+    "https://apollojournals.org/alsj/a17/a17.html"
+   ],
+   [
+    "What happened",
+    "The story of the mission, start to finish",
+    "https://apollojournals.org/alsj/a17/a17.summary.html"
+   ],
+   [
+    "Radio transcripts",
+    "NASA's typed record of the whole flight, for every mission",
+    "https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/"
+   ],
+   [
+    "Mission report",
+    "What NASA wrote afterward",
+    "https://ntrs.nasa.gov/citations/19730015117"
+   ]
+  ]
+ }
+}

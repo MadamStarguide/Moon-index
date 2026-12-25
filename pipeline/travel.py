@@ -162,7 +162,8 @@ def apollo15():  # pixels are those of the crop, enlarged twice
         2: [(610, 137), (645, 200), (625, 350), (655, 545), (700, 605), (683, 685), (725, 915), (790, 1022), (838, 1222), (873, 1405), px["S6"], px["S6A"], px["S7"], (873, 1405), (838, 1222), (845, 1160), px["S4"], (790, 1022), (725, 915), (683, 685), (655, 620), (655, 545), (625, 350), (645, 200), (610, 137)],
         3: [(578, 90), (405, 42), (285, 45), px["S9"], px["S9A"], px["S10"], (300, 57), (455, 73), (578, 106)]}
     p = traced("a15_site_traverse_map.jpg", (560, 740, 1100, 1530), 2, [(*px[k], *A15[k]) for k in px], ways)
-    stops = [(1, 1), (2, 1), (3, 1), (6, 2), ("6A", 2), (7, 2), (4, 2), (9, 3), ("9A", 3), (10, 3)]
+    # The map also marks station 3, but the crew ran out of time and drove past it (Apollo 15 Mission Report, 4.12.2)
+    stops = [(1, 1), (2, 1), (6, 2), ("6A", 2), (7, 2), (4, 2), (9, 3), ("9A", 3), (10, 3)]
     return drawn(p, "Scott and Irwin", "rover"), [dict(n=f"Station {n}", x=A15[f"S{n}"][0], y=A15[f"S{n}"][1], eva=e) for n, e in stops]
 
 
@@ -211,7 +212,7 @@ def main():
     lrv = {15: (26.13239, 3.6333, 26.13174, 3.63803), 16: (-8.9734, 15.5011, -8.9729, 15.5037), 17: (20.1911, 30.7723, 20.1896, 30.7769)}  # lander and parked rover, LROC 2016
     parked = {n: dict(n="Rover, parked", far=1, x=round((d - b) * math.radians(1) * R * math.cos(math.radians(a))), y=round((c - a) * math.radians(1) * R)) for n, (a, b, c, d) in lrv.items()}
     sites = {f"Apollo {n}": v for n, v in foot.items()} | {"Apollo 15": dict(paths=d15, stops=s15, gear=[parked[15]]), "Apollo 16": dict(paths=d16, stops=s16, gear=[parked[16]]), "Apollo 17": apollo17()}
-    sites["Apollo 17"]["gear"].append(parked[17])
+    sites["Apollo 17"]["gear"].append(parked[17]); sites["Apollo 11"]["stops"].append(dict(n="Little West Crater", x=59.4, y=-8.1))  # where Armstrong stood to photograph it
     sites["Chang'e 3"] = dict(paths=[dict(by="Yutu", eva=1, on="robot", sure="e", km=.115, p=flat(thin(y, .1)))], stops=[], gear=[dict(n="Yutu, stopped", far=1, x=round(y[-1][0], 1), y=round(y[-1][1], 1))])
     a, b, c, d = 38.23764, -35.00163, 38.3150, -35.0081  # Luna 17 and where Lunokhod 1 stopped, LROC 2016
     sites["Luna 17"] = dict(paths=[], stops=[], gear=[dict(n="Lunokhod 1, stopped", far=1, x=round((d - b) * math.radians(1) * R * math.cos(math.radians(a))), y=round((c - a) * math.radians(1) * R))]); sites["Luna 21"] = lunokhod2()

@@ -29,6 +29,16 @@
 | Close-ups where robots drove | LRO Narrow Angle Camera photo maps, [NASA PDS](https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_CHANGE4) | Public domain (PDS) | In use |
 | Pragyan's path | [Stooke 2025](https://www.hou.usra.edu/meetings/lpsc2025/pdf/1025.pdf) | No open license | Described in words, not drawn |
 
+## Mission briefings
+
+`site/data/missions.json` is written by hand, in our own words. Every highlight links to its source.
+
+| Data | Where | Terms | Status |
+|---|---|---|---|
+| Stop times, hours outside, time on the Moon, sample weights | Orloff 2000, [Apollo by the Numbers, NASA SP-4029](https://ntrs.nasa.gov/citations/20010008244), checked against the Apollo 15, 16 and 17 mission reports | Public domain (NASA) | In use |
+| What happened at each stop | [Apollo Lunar Surface Journal](https://apollojournals.org/alsj/main.html), edited by Eric M. Jones and Ken Glover | The commentary is copyrighted. We link to it, quote a few of the astronauts' words and copy none of the commentary | In use |
+| Press kits, mission reports and radio transcripts | [NASA](https://www.nasa.gov/history/mission-transcripts-mercury-gemini-and-apollo/) and [NTRS](https://ntrs.nasa.gov/) | Linked, not copied | In use |
+
 ## Other countries
 
 Madam confirmed on 25 December 2026 that this is a non-commercial, open-source project that will go on GitHub. Putting data files in a public repository is sharing copies of them, not just using them, so the terms below are read that way.
@@ -71,6 +81,7 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 - **Apollo 11 and 14.** The footpaths lie on the trails visible in the 2011 photos.
 - **Apollo 17.** Near the lander the drives are up to 25 m off the visible tracks.
 - **Apollo 15 and 16.** Known places on the printed maps fell 9 to 48 m from where the photos show them. We then bent the traced lines to fit, so between those places the error is not known.
+- **Stop times.** All 29 times for Apollo 15, 16 and 17 match arrival and departure in NASA's timeline. The Apollo 15 map marks a station 3, but the mission report says the crew had no time for it, so we took it off.
 - **Yutu.** Our line is 121 m long against a published 115 m. In NASA's photo the parked rover's shadow falls within 1 m of its end.
 - **Lunokhod 2.** Straight lines between the known places add up to 28.1 km, against 39.1 km really driven.
 - **Luna 21.** We could not pick out the lander for certain, so its photo has not been moved to fit. The photo maps at the other three robot sites were 4 to 57 m off.

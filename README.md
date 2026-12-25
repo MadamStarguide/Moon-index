@@ -14,6 +14,7 @@ One interactive page showing the whole Moon in 3D. Turn data layers on and off, 
 - `pipeline/apollo.py` makes the close-ups of the six Apollo sites from NASA and Kaguya photos. It needs `rasterio` and `opencv-python-headless`. Run it after `photo_tiles.py`.
 - `pipeline/robots.py` makes the close-ups of four places where robot rovers drove. Run it after `apollo.py`.
 - `pipeline/travel.py` makes the astronaut and rover paths from files in `raw/travel`. It needs `pyshp` and `opencv-python-headless`.
+- `site/data/missions.json` holds the Apollo briefings, written by hand with a source for each highlight.
 - `pipeline/world.py` makes the maps from other countries' orbiters: minerals, water, magnetic field, rock chemistry, element ranks and temperature below the surface. It downloads about 9 GB into `raw/world` and also needs `rasterio` and `openpyxl`. The rock chemistry step reads Zenodo slowly on purpose and takes about 20 minutes.
 - `site/data/ask-first/` holds data whose owners have not agreed to sharing. Git ignores it.
 - `DATASETS.md` lists each dataset, its size, its terms of use, and whose permission is needed before this goes public.

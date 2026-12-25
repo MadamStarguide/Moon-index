@@ -87,3 +87,8 @@ details{border-top:1px dashed var(--line);padding:6px 0}details:first-of-type{bo
 #says{display:grid;gap:6px;font-size:13px;min-height:5.6em;align-content:start}#says div{display:grid;grid-template-columns:10px minmax(0,1fr);gap:8px}#says i{width:9px;height:9px;border-radius:50%;margin-top:6px}#says b{color:var(--ink)}#says div>span{color:var(--muted)}
 @media (pointer:coarse){#walk input{height:44px}}
 @media (max-width:960px){#walk:not([hidden]){position:fixed;left:8px;right:8px;bottom:8px;z-index:5;background:var(--solid);border-color:var(--hi)}#walk>p{display:none}}
+/* Apollo briefings */
+#brief .nums{grid-template-columns:repeat(3,minmax(0,1fr))}#brief .nums b{font-size:17px;letter-spacing:0}.best{display:grid}#stops summary{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:5px 0;list-style:none}#stops summary::-webkit-details-marker{display:none}#stops summary span:first-child{min-width:0}#stops summary span:first-child::before{content:"+";display:inline-block;width:16px;color:var(--cy)}#stops details[open] summary span:first-child::before{content:"−"}#stops summary b{color:var(--cy);font-variant-numeric:tabular-nums}#stops summary span:last-child{color:var(--muted);font-weight:400;font-size:12.5px;white-space:nowrap}
+#stops details{padding:2px 0}#stops details p{margin:2px 0 8px 16px}#stops .acts{margin:0 0 8px 16px;align-items:center;font-size:13px}
+.spot>summary{font-size:15px;padding:2px 0}.spot{display:block}
+@media (pointer:coarse){#stops summary{padding:11px 0}}
