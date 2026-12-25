@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moon Index</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; color: #1b1b1b; }
+  #panel { width: 340px; overflow-y: auto; border-right: 1px solid #ddd; padding: 16px; box-sizing: border-box; }
+  #main { flex: 1; padding: 16px; overflow-y: auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 12px; }
+  .cat { margin-top: 14px; font-weight: 600; text-transform: capitalize; color: #333; }
+  .layer { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .layer label { cursor: pointer; font-size: 14px; }
+  .layer small { display: block; color: #777; font-size: 12px; }
+  .verify { color: #a15c00; font-size: 12px; }
+  .status { font-size: 12px; color: #2b6b2b; }
+  .detail { background: #fafafa; border: 1px solid #e5e5e5; border-radius: 6px; padding: 12px; }
+  .placeholder { height: 320px; border: 2px dashed #bbb; border-radius: 8px; display: flex; align-items: center;
+                 justify-content: center; color: #888; margin-bottom: 16px; }
+  button.link { background: none; border: none; color: #0b5bd3; cursor: pointer; padding: 0; font-size: 14px; text-align: left; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Moon Index</h1>
+  <div class="sub">Data layers. Tick a layer to show it. Click a name for details.</div>
+  <div id="layers"></div>
+</div>
+<div id="main">
+  <div class="placeholder">3D Moon view goes here (next step)</div>
+  <div id="detail" class="detail">Select a layer to see its details.</div>
+</div>
+
+<script>
+const shown = new Set();
+
+function label(layer) {
+  return layer.verify ? `${layer.name} <span class="verify">(verify source)</span>` : layer.name;
+}
+
+function render(data) {
+  const byCat = {};
+  for (const l of data.layers) (byCat[l.category] ||= []).push(l);
+  const box = document.getElementById("layers");
+  box.innerHTML = "";
+  for (const cat of Object.keys(byCat).sort()) {
+    const h = document.createElement("div");
+    h.className = "cat";
+    h.textContent = cat;
+    box.appendChild(h);
+    for (const l of byCat[cat]) {
+      const row = document.createElement("div");
+      row.className = "layer";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = shown.has(l.id);
+      cb.onchange = () => { cb.checked ? shown.add(l.id) : shown.delete(l.id); };
+      const text = document.createElement("div");
+      text.innerHTML = `<button class="link">${label(l)}</button>
+        <small>${l.agency} · ${l.resolution} · ${l.coverage}</small>
+        <div class="status">${l.status}</div>`;
+      text.querySelector("button").onclick = () => showDetail(l);
+      row.append(cb, text);
+      box.appendChild(row);
+    }
+  }
+}
+
+function showDetail(l) {
+  document.getElementById("detail").innerHTML = `
+    <h2 style="margin:0 0 8px;font-size:17px">${l.name}</h2>
+    <p><b>Agency:</b> ${l.agency}<br>
+       <b>Resolution:</b> ${l.resolution}<br>
+       <b>Coverage:</b> ${l.coverage}<br>
+       <b>Format:</b> ${l.format}<br>
+       <b>Status:</b> ${l.status}</p>
+    <p><b>Source:</b> ${l.source}</p>
+    ${l.verify ? '<p class="verify">This source has not been confirmed yet. Check it before using the data.</p>' : ""}
+    <p style="color:#777;font-size:13px">Click a point on the 3D view later to see the conditions there.</p>`;
+}
+
+fetch("data/layers.json")
+  .then(r => r.json())
+  .then(render)
+  .catch(err => {
+    document.getElementById("layers").textContent = "Could not load data/layers.json: " + err;
+  });
+</script>
+</body>
+</html>

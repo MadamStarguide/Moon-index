@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "updated": "2026-12-25",
+  "note": "Catalogue of Moon data layers. 'status' says whether the data is already downloaded or how to get it. Entries marked verify:true have a source we have not yet confirmed; check the URL before use.",
+  "layers": [
+    {
+      "id": "topo-lola-global-118m",
+      "name": "Topography, global (LOLA)",
+      "category": "topography",
+      "agency": "NASA LRO / LOLA",
+      "resolution": "118 m per pixel",
+      "coverage": "global",
+      "format": "GeoTIFF",
+      "source": "https://pds-geosciences.wustl.edu/lro/ (LOLA gridded data); mosaic copy at https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif",
+      "status": "downloadable",
+      "verify": false
+    },
+    {
+      "id": "topo-lola-polar-20m",
+      "name": "Topography, south pole (LOLA 20 m)",
+      "category": "topography",
+      "agency": "NASA LRO / LOLA",
+      "resolution": "20 m per pixel",
+      "coverage": "80 S to pole",
+      "format": "ISIS IMG (int16, polar stereographic)",
+      "source": "https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/LDEM_80S_20M.IMG",
+      "status": "downloaded locally (~/ProjectLuna/lola_data)",
+      "verify": false
+    },
+    {
+      "id": "topo-ce2-dem-20m",
+      "name": "Topography, Chang'E-2 DEM 20 m",
+      "category": "topography",
+      "agency": "CNSA / NAOC (China)",
+      "resolution": "20 m per pixel (50 m also listed)",
+      "coverage": "to confirm for the pole",
+      "format": "to confirm (listed on the catalogue)",
+      "source": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DEM-20m)",
+      "status": "catalogue browsable; download in progress via the crawler",
+      "verify": true
+    },
+    {
+      "id": "topo-ce2-dom-7m",
+      "name": "Imagery, Chang'E-2 DOM 7 m",
+      "category": "imagery",
+      "agency": "CNSA / NAOC (China)",
+      "resolution": "7 m per pixel",
+      "coverage": "to confirm for the pole",
+      "format": "to confirm (listed on the catalogue)",
+      "source": "https://moon.bao.ac.cn/mall/moonDATA (CE-2 > DOM-7m)",
+      "status": "catalogue browsable; not yet downloaded",
+      "verify": true
+    },
+    {
+      "id": "topo-clementine-pole-1km",
+      "name": "Topography, Clementine (poles, 1 km)",
+      "category": "topography",
+      "agency": "NASA / USGS",
+      "resolution": "1 km per pixel",
+      "coverage": "south pole",
+      "format": "GeoTIFF",
+      "source": "https://astrogeology.usgs.gov/search/map/moon_clementine_south_pole_dem_1km",
+      "status": "downloadable",
+      "verify": true
+    },
+    {
+      "id": "topo-lro-south-pole-dem",
+      "name": "Topography, LROC south pole DEM",
+      "category": "topography",
+      "agency": "NASA / USGS / LROC",
+      "resolution": "to confirm",
+      "coverage": "south pole (local)",
+      "format": "to confirm",
+      "source": "https://astrogeology.usgs.gov/search/map/moon_lro_south_pole_dem",
+      "status": "downloadable",
+      "verify": true
+    },
+    {
+      "id": "temp-diviner-surface",
+      "name": "Surface temperature (Diviner)",
+      "category": "thermal",
+      "agency": "NASA LRO / Diviner",
+      "resolution": "to confirm",
+      "coverage": "global",
+      "format": "to confirm (PDS)",
+      "source": "https://pds-geosciences.wustl.edu/lro/ (Diviner radiometer data); confirm the product path",
+      "status": "not yet downloaded",
+      "verify": true
+    },
+    {
+      "id": "topo-kaguya-tc",
+      "name": "Topography, SELENE Kaguya terrain camera",
+      "category": "topography",
+      "agency": "JAXA / SELENE (Kaguya)",
+      "resolution": "to confirm",
+      "coverage": "60 N to 60 S (not the poles)",
+      "format": "to confirm",
+      "source": "to confirm the JAXA SELENE data archive",
+      "status": "not yet downloaded",
+      "verify": true
+    }
+  ]
+}
