@@ -6,7 +6,7 @@ const C = k => String(Math.round(k - 273.15)).replace('-', '−'), show = k => `
 /* ---- places: IAU/USGS Gazetteer of Planetary Nomenclature (center lat, east lon) ---- */
 const PLACES = [["Mare Imbrium",34.7,-14.9,572],["Mare Serenitatis",27.3,18.4,337],["Mare Tranquillitatis",8.4,30.8,438],["Mare Crisium",16.2,59.1,278],["Oceanus Procellarum",20.7,-56.7,1296],
 ["Mare Nubium",-20.6,-17.3,357],["Mare Humorum",-24.5,-38.6,210],["Mare Nectaris",-15.2,34.6,170],["Mare Fecunditatis",-7.8,53.7,420],["Mare Frigoris",57.6,0,723],["Mare Orientale",-19.9,-94.7,147],
-["Mare Moscoviense",27.3,148.1,138],["Tycho",-43.3,-11.2,43],["Copernicus",9.6,-20.1,48],["Aristarchus",23.7,-47.5,20],["Shackleton",-89.7,129.8,10],["Apollo",-36.1,-151.8,262],["Von Kármán",-44.5,176.3,93]];
+["Mare Moscoviense",27.3,148.1,138],["Tycho",-43.3,-11.2,43],["Copernicus",9.6,-20.1,48],["Aristarchus",23.7,-47.5,20],["Shackleton",-89.7,129.8,10],["Apollo crater",-36.1,-151.8,262],["Von Kármán",-44.5,176.3,93]];
 /* ---- simulants: published bulk chemistry, wt% ---- */
 const SIMS = [
  {n:"LHS-1", kind:"highlands simulant", feo:3.20, ti:.63, al:26.29, src:"Exolith Lab data sheet, Dec 2023"},
