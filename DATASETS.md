@@ -13,14 +13,16 @@
 | Landing sites | [NASA NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html) | Small table | US government work; credit NASA | In use |
 | Moon Mineralogy Mapper (M3) | NASA PDS | Not checked yet | Not checked yet | Later |
 
-## Other countries: what blocks each one
+## Other countries
 
-| Country | What they hold | Terms | What is needed |
+Madam confirmed on 25 December 2026 that this is a non-commercial, open-source project that will go on GitHub. That matters because putting data files in a public repository is sharing copies of them, not just using them.
+
+| Country | What they hold | Terms | Can it go in this project? |
 |---|---|---|---|
-| Japan (JAXA) | More Kaguya data: gamma rays, magnetic field, radar, terrain camera | [Free, commercial use allowed, compatible with CC BY 4.0](https://www.isas.jaxa.jp/en/researchers/data-policy/), credit required, no registration mentioned | Madam's OK to download from JAXA's own site |
-| India (ISRO) | Chandrayaan-2 and 3 | Non-profit scientific use only; no commercial use, no sharing on without permission | Written permission from ISRO |
-| Europe (ESA) | SMART-1 | CC BY-NC 3.0 IGO, so no commercial use | A license from ESA (data.licences@esa.int) |
-| South Korea (KARI, KASI) | Danuri gamma-ray data | Site says all rights reserved; no license found | Written permission |
+| Japan (JAXA) | More Kaguya data, including maps of ten elements | [Free, commercial use allowed, compatible with CC BY 4.0](https://www.isas.jaxa.jp/en/researchers/data-policy/), credit required, no registration mentioned | Yes, once Madam approves downloading from JAXA's site |
+| Europe (ESA) | SMART-1 camera, infrared and X-ray data | [CC BY-NC 3.0 IGO](https://cosmos.esa.int/web/esdc/terms-and-conditions): free to use and share with credit, not commercially | Yes, once Madam approves downloading from ESA's site. Keep it in its own folder with its own license notice, and remove it from any commercial use |
+| India (ISRO) | Chandrayaan-2 and 3 | [Free for non-profit scientific use](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml), but users may not copy the data without ISRO's permission | Not on GitHub without written permission from ISRO |
+| South Korea (KASI, KARI) | Danuri gamma-ray data | [Site says all rights reserved](https://pda.kasi.re.kr/kgrs.php?lang=en); no license found | Not without written permission |
 
 NASA instruments that flew on Indian and Korean spacecraft (M3 and Mini-RF on Chandrayaan-1, ShadowCam on Danuri) are in the PDS and can be used.
 
