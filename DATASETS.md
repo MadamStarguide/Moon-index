@@ -27,3 +27,8 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 NASA instruments that flew on Indian and Korean spacecraft (M3 and Mini-RF on Chandrayaan-1, ShadowCam on Danuri) are in the PDS and can be used.
 
 PDS terms: "Data sets archived in the PDS are in the public domain" ([PDS Geosciences FAQ](https://pds-geosciences.wustl.edu/faq.html)).
+
+## How the page combines countries
+
+- **Temperature** is one layer. It shows NASA's surface readings. Where NASA has a gap, the value is estimated from China's reading, shifted by the usual gap between the two at that hour and latitude (typical error 6 K). The two are never averaged, because China's comes from below the surface. The temperature plot shows both lines.
+- **Iron** is one layer: the average of NASA's and Japan's maps from 50° N to 50° S, and NASA's alone beyond that. Against soil from 11 landing sites, the error (root mean square) is 2.9 wt% FeO for the average, 3.8 for NASA's map and 2.6 for Japan's.

@@ -142,23 +142,18 @@ function render() {
 /* ---- data colors ---- */
 const LAY = {
   height: { stops: [[-9000,"#0B2E66"],[-4500,"#3F7FD0"],[0,"#C9CED4"],[5000,"#D08A4A"],[10800,"#6B2F0E"]], ticks: ["−9 km","0","+10.8 km"], note: "Height above or below a 1,737.4 km sphere. Laser altimeter." },
-  temp: { stops: [[20,"#120A12"],[90,"#4A1B1E"],[180,"#96382A"],[270,"#DB6B3C"],[340,"#F7A673"],[400,"#FFF0DC"]], ticks: ["20 K","210 K","400 K"], note: "NASA Diviner. Average surface temperature at the time on the slider. Unfilled cells have no data." },
-  temp_cn: { stops: null, ticks: ["20 K", "210 K", "400 K"], note: "China's Chang'e-2, 37 GHz, on the same color scale. It senses heat from below the surface, so days look cooler and nights warmer." },
-  iron: { stops: [[0,"#0C2B2C"],[6,"#1C5F5C"],[12,"#2FA094"],[18,"#86D9C6"],[24,"#EAFBF4"]], ticks: ["0","12","24 wt%"], note: "Iron, given as FeO by weight, in the top few tens of cm. NASA Lunar Prospector." },
-  iron_jp: { stops: null, ticks: ["0", "12", "24 wt%"], note: "Japan's Kaguya. Calculated from surface color, 50° N to 50° S, on the same color scale." } };
-LAY.temp_cn.stops = LAY.temp.stops; LAY.iron_jp.stops = LAY.iron.stops;
-const NEED = { height: "height", temp: "temp", temp_cn: "ce2", iron: "feo", iron_jp: "feoJ" }, timed = () => S.layer === "temp" || S.layer === "temp_cn";
+  temp: { stops: [[20,"#120A12"],[90,"#4A1B1E"],[180,"#96382A"],[270,"#DB6B3C"],[340,"#F7A673"],[400,"#FFF0DC"]], ticks: ["20 K","210 K","400 K"], note: "Average surface temperature at the time on the slider, from NASA. Where NASA has no reading, we estimate it from China's. Cells without color have neither." },
+  iron: { stops: [[0,"#0C2B2C"],[6,"#1C5F5C"],[12,"#2FA094"],[18,"#86D9C6"],[24,"#EAFBF4"]], ticks: ["0","12","24 wt%"], note: "Iron, given as FeO by weight. The average of NASA's and Japan's maps from 50° N to 50° S, and NASA's alone beyond that." } };
+const timed = () => S.layer === "temp", iron = i => { const a = G.feo.d[i], b = G.feoJ.d[i]; return (b ? (a + b) / 2 : a) / 100; };
 for (const l of Object.values(LAY)) { const a = l.stops[0][0], b = l.stops.at(-1)[0], hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); l.a = a; l.b = b; l.lut = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) { const x = a + (b - a) * i / 255; let k = 1; while (k < l.stops.length - 1 && x > l.stops[k][0]) k++; const [x0, c0] = l.stops[k - 1], [x1, c1] = l.stops[k], f = (x - x0) / (x1 - x0), p = hex(c0), q = hex(c1); for (let j = 0; j < 3; j++) l.lut[i * 3 + j] = p[j] + (q[j] - p[j]) * f; } }
 function paint() {
   const l = LAY[S.layer]; if (!l || !dataTex) return;
-  if (!G[NEED[S.layer]]) return;
+  if (!G.ready) return;
   const T = G.temp?.d, n = W * H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = ((H - 1 - y) * W + x) * 4; let v = null;
     if (S.layer === "temp") { const h = hourAt(-179.75 + x / 2), a = Math.floor(h) % 24, f = h - Math.floor(h), p = T[a * n + i], q = T[(a + 1) % 24 * n + i]; if (p && q) v = (p * (1 - f) + q * f) / 10; }
-    else if (S.layer === "temp_cn") v = G.ce2.d[Math.floor(hourAt(-179.75 + x / 2) / 2) % 12 * n + i] / 10 || null;
-    else if (S.layer === "iron_jp") v = G.feoJ.d[i] / 100 || null;
-    else if (S.layer === "iron") v = G.feo.d[i] / 100; else v = G.height.d[(y * 4 + 2) * 2880 + x * 4 + 2] - 10000;
+    else if (S.layer === "iron") v = iron(i); else v = G.height.d[(y * 4 + 2) * 2880 + x * 4 + 2] - 10000;
     if (v === null) { px[o + 3] = 0; continue; } const k = clamp(Math.round((v - l.a) / (l.b - l.a) * 255), 0, 255) * 3; px[o] = l.lut[k]; px[o + 1] = l.lut[k + 1]; px[o + 2] = l.lut[k + 2]; px[o + 3] = 255; }
   dataTex.needsUpdate = true;
 }
@@ -171,22 +166,22 @@ function near(lat, lon) { const v = vec(lat, lon); let best = null; for (const p
 function lpAt(lat, lon) { return G.lp?.find(r => lat >= r[0] && lat <= r[1] && lon >= r[2] && lon <= r[3]); }
 function spot() {
   const { lat, lon } = S, hS = hourAt(lon), z = at(G.height, lat, lon) - 10000, sl = at(G.slope, lat, lon) / 4, tn = at(G.tmin, lat, lon) / 10, tx = at(G.tmax, lat, lon) / 10;
-  const curve = Array.from({ length: 24 }, (_, h) => { const x = G.temp.d[h * W * H + cell(G.temp, lat, lon, 360)]; return x ? x / 10 : null; });
+  const curve = Array.from({ length: 24 }, (_, h) => { const i = h * W * H + cell(G.temp, lat, lon, 360), x = G.temp.d[i]; return x && !G.fill.d[i] ? x / 10 : null; }), full = curve.map((x, h) => x ?? (G.temp.d[h * W * H + cell(G.temp, lat, lon, 360)] / 10 || null));
   let ramp = 0, gaps = 0; for (let i = 0; i < 24; i++) { const a = curve[i], b = curve[(i + 1) % 24]; if (a === null) gaps++; if (a !== null && b !== null && Math.abs(b - a) > Math.abs(ramp)) ramp = b - a; }
-  const noon = SOLAR * Math.cos(lat * RAD), hd = at(G.feo, lat, lon) / 100, lp = lpAt(lat, lon), jp = at(G.feoJ, lat, lon) / 100 || null, ci = cell(G.ce2, lat, lon, 360), di = cell(G.ce2d, lat, lon, 180);
+  const noon = SOLAR * Math.cos(lat * RAD), hd = at(G.feo, lat, lon) / 100, fe = iron(cell(G.feo, lat, lon, 360)), lp = lpAt(lat, lon), jp = at(G.feoJ, lat, lon) / 100 || null, ci = cell(G.ce2, lat, lon, 360), di = cell(G.ce2d, lat, lon, 180);
   const cn = Array.from({ length: 12 }, (_, k) => G.ce2.d[k * W * H + ci] / 10 || null), diff = Array.from({ length: 12 }, (_, k) => { const x = G.ce2d.d[k * 360 * 180 + di]; return x ? x / 2 - 60 : null; });
-  return { lat, lon, z, sl, tn, tx, curve, ramp: ramp / DAY_H, gaps, noon, hd, lp, jp, cn, diff, mat: material(hd, lp, jp) };
+  return { lat, lon, z, sl, tn, tx, curve, full, ramp: ramp / DAY_H, gaps, noon, hd, fe, lp, jp, cn, diff, mat: material(fe, hd, lp, jp) };
 }
-function material(hd, lp, jp) {
-  if (!lp) return null; const [, , , , fe, feS, ti, tiS, al, alS] = lp;
+function material(fe, hd, lp, jp) {
+  if (!lp) return null; const [, , , , wide, feS, ti, tiS, al, alS] = lp;
   // Our own cut-offs: published highlands soils sit near 4-6 wt% FeO and mare soils near 13-22 wt%.
-  const type = x => x < 8 ? 'highlands' : x < 13 ? 'mixed' : 'mare', maps = [hd, jp].filter(x => x !== null), odd = maps.find(x => type(x) !== type(fe)), split = odd !== undefined;
+  const type = x => x < 8 ? 'highlands' : x < 13 ? 'mixed' : 'mare', maps = [hd, jp, wide].filter(x => x !== null), odd = maps.find(x => type(x) !== type(fe)), split = odd !== undefined, span = Math.max(...maps) - Math.min(...maps);
   const kind = fe < 8 ? "Highlands-type soil, rich in pale feldspar" : fe < 13 ? "Mixed highlands and mare soil" : `Mare-type soil from dark basalt, ${ti >= 5 ? "high" : "low to medium"} titanium`;
   const edge = Math.min(Math.abs(fe - 8), Math.abs(fe - 13)), gap = Math.max(...maps.map(x => Math.abs(fe - x)));
   const sure = split ? "Low" : edge > 2 * feS && gap < 2 ? "High" : edge > feS && gap < 4 ? "Medium" : "Low";
-  const why = sure === "High" ? `${jp === null ? "Two NASA iron maps agree" : "NASA and Japanese iron maps agree"}, and the value is well clear of our cut-offs.` : `${gap >= 2 ? `The iron maps differ by up to ${gap.toFixed(1)} wt%. ` : ""}${split ? `${odd === jp && type(hd) === type(fe) ? "Japan's map" : "NASA's finer map"} points to ${type(odd)} soil instead. ` : ""}${edge <= 2 * feS ? "The value is close to one of our cut-offs." : ""}`;
+  const why = sure === "High" ? `${jp === null ? "NASA's two iron maps agree" : "NASA and Japanese iron maps agree"}, and the value is well clear of our cut-offs.` : `${gap >= 2 ? `The iron maps here differ by ${span.toFixed(1)} wt%. ` : ""}${split ? `${odd === hd ? "NASA's map" : odd === jp ? "Japan's map" : "NASA's wide-area average"} points to ${type(odd)} soil instead. ` : ""}${edge <= 2 * feS ? "The value is close to one of our cut-offs." : ""}`;
   const ranked = SIMS.map(s => ({ ...s, dist: Math.hypot((s.feo - fe) / 5, (s.ti - ti) / 2.5, (s.al - al) / 6) })).sort((a, b) => a.dist - b.dist);
-  return { fe, feS, ti, tiS, al, alS, kind, sure, why, sim: ranked[0], next: ranked[1] };
+  return { fe, ti, tiS, al, alS, kind, sure, why, sim: ranked[0], next: ranked[1] };
 }
 function verdict(p) {
   const { lo, hi } = S.lim; if (!(p.tn && p.tx)) return "Not enough temperature data here to check a chamber."; if (!(lo < hi)) return "Enter a coldest limit below the hottest limit.";
@@ -195,7 +190,7 @@ function verdict(p) {
   return out.length ? `This chamber is ${out.join(" and ")}. It covers ${ok} of the ${t.length} Moon hours with data.` : "This chamber covers the full temperature range at this spot.";
 }
 function chart(p) {
-  const w = $("body").clientWidth - 28 || 340, h = 120, l = 30, b = 18, X = t => l + t / 24 * (w - l - 4), Y = k => 6 + (1 - k / 400) * (h - b - 6), v = [...p.curve, p.curve[0]];
+  const w = $("body").clientWidth - 28 || 340, h = 120, l = 30, b = 18, X = t => l + t / 24 * (w - l - 4), Y = k => 6 + (1 - k / 400) * (h - b - 6), v = [...p.full, p.full[0]];
   let d = "", pen = false; v.forEach((k, i) => { if (k === null) pen = false; else { d += `${pen ? "L" : "M"}${X(i).toFixed(1)} ${Y(k).toFixed(1)}`; pen = true; } });
   let c = "", up = false, dots = ""; p.cn.forEach((k, i) => { if (k === null) { up = false; return; } const x = X(2 * i + 1).toFixed(1), y = Y(k).toFixed(1); c += `${up ? "L" : "M"}${x} ${y}`; up = true; dots += `<circle cx="${x}" cy="${y}" r="2.5" fill="#C08A1A"/>`; });
   return `<svg id="tc" viewBox="0 0 ${w} ${h}" role="img" aria-label="Surface temperature over one Moon day"><rect x="${X(6)}" y="6" width="${X(18) - X(6)}" height="${h - b - 6}" fill="rgba(79,209,255,.07)"/>${[0, 200, 400].map(k => `<line x1="${l}" x2="${w - 4}" y1="${Y(k)}" y2="${Y(k)}" stroke="rgba(110,190,230,.16)"/><text x="${l - 5}" y="${Y(k) + 3}" text-anchor="end">${k}</text>`).join("")}<path d="${c}" fill="none" stroke="#C08A1A" stroke-width="2"/>${dots}<path d="${d}" fill="none" stroke="#4C84F0" stroke-width="2" stroke-linejoin="round"/><line id="tl" y1="6" y2="${h - b}" stroke="#4FD1FF"/><circle id="td" r="4.5" fill="#4C84F0" stroke="#07111B" stroke-width="2"/>${[[0, "0h"], [6, "6h"], [12, "12h"], [18, "18h"], [24, "24h"]].map(([t, s]) => `<text x="${X(t)}" y="${h - 4}" text-anchor="${t === 24 ? "end" : t ? "middle" : "start"}">${s}</text>`).join("")}</svg>`;
@@ -205,7 +200,7 @@ const USUAL = [[-33.2,-27.1,-15.3],[-36.2,-29.8,-17.5],[-41.2,-34.1,-21.7],[-38.
 const sgn = x => `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(0)}`, chip = (ok, t) => `<span class="chip ${ok ? "ok" : "no"}">${ok ? "✓" : "≠"} ${t}</span>`;
 function compare(p) {
   const T = '<span class="tag m">measured</span>', f = x => x.toFixed(1); let fe = "", th = "";
-  if (p.lp && p.jp !== null) { const d = p.jp - p.lp[4], ok = Math.abs(d) <= 2 * p.lp[5]; fe = `<h4>Iron ${chip(ok, ok ? "Agree" : "Differ")}</h4><dl><div><dt>NASA, Lunar Prospector</dt><dd>${f(p.lp[4])} ± ${f(p.lp[5])} wt% FeO</dd></div><div><dt>Japan, Kaguya</dt><dd>${f(p.jp)} wt% FeO</dd></div></dl><p>${ok ? "The difference is within twice NASA's stated uncertainty." : `Japan's value is ${f(Math.abs(d))} wt% ${d > 0 ? "higher" : "lower"}, more than twice NASA's stated uncertainty.`} NASA's covers about 150 km of ground and Japan's about 15 km, so some difference is expected near a boundary.</p>`; }
+  if (p.lp && p.jp !== null) { const d = p.jp - p.lp[4], ok = Math.abs(d) <= 2 * p.lp[5]; fe = `<h4>Iron ${chip(ok, ok ? "Agree" : "Differ")}</h4><dl><div><dt>NASA, wide-area average</dt><dd>${f(p.lp[4])} ± ${f(p.lp[5])} wt% FeO</dd></div><div><dt>Japan, Kaguya</dt><dd>${f(p.jp)} wt% FeO</dd></div></dl><p>${ok ? "The difference is within twice NASA's stated uncertainty." : `Japan's value is ${f(Math.abs(d))} wt% ${d > 0 ? "higher" : "lower"}, more than twice NASA's stated uncertainty.`} NASA's covers about 150 km of ground and Japan's about 15 km, so some difference is expected near a boundary.</p>`; }
   else fe = `<h4>Iron</h4><p>Japan's map stops at 50° north and south.</p>`;
   const seen = p.diff.map((x, k) => x === null ? null : { x, k, out: x < USUAL[k][0] ? -1 : x > USUAL[k][2] ? 1 : 0 }).filter(Boolean);
   if (seen.length) { const odd = seen.filter(s => s.out), ok = odd.length <= seen.length / 2, big = [...seen].sort((a, b) => Math.abs(b.x - USUAL[b.k][1]) - Math.abs(a.x - USUAL[a.k][1]))[0], day = seen.find(s => s.k === 6) || seen.find(s => s.k === 7) || seen.find(s => s.k === 5), night = seen.find(s => s.k === 0) || seen.find(s => s.k === 1) || seen.find(s => s.k === 11), hr = k => `${2 * k}:00 to ${2 * k + 2}:00`;
@@ -218,8 +213,8 @@ function landing(p) {
   const s = S.site, others = SITES.filter(x => x !== s && km(x) < 60).sort((a, b) => km(a) - km(b)), go = others.length ? `<p>${s ? "Also nearby" : "Landings nearby"}: ${others.map(x => { const d = km(x); return `<button class="lnk" data-site="${SITES.indexOf(x)}">${x.n}</button> (${d < 1 ? "under 1" : Math.round(d)} km)`; }).join(", ")}</p>` : "";
   if (!s && S.place) { const q = S.place, d = document.createElement("span"); d.textContent = q.o.replace(/^"|"$/g, ""); return `<div class="blk"><h3>Named place</h3><p><b>${KINDS.find(k => k[0] === q.kind)?.[2] || SAY[q.kind]}, ${q.km < 10 ? q.km : Math.round(q.km)} km ${ROUND.has(q.kind) ? "across" : "long"}.</b></p><p>Name origin: ${d.innerHTML || "not recorded"}</p>${go}</div>`; }
   if (!s) return go && `<div class="blk"><h3>Moon landings</h3>${go}</div>`;
-  const m = s.smp, src = m?.src || LAB, off = m && p.lp ? m.fe - p.lp[4] : 0;
-  return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.lp[4].toFixed(1)} ± ${p.lp[5].toFixed(1)} wt%${Math.abs(off) > 2 * p.lp[5] ? ", which does not match the lab value within its uncertainty. The orbital value averages about 150 km of ground" : ""}</dd></div>` : ""}</dl>` : ""}${go}</div>`;
+  const m = s.smp, src = m?.src || LAB, off = m && p.lp ? m.fe - p.fe : 0;
+  return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.fe.toFixed(1)} wt%${Math.abs(off) > 3 ? `, which is ${Math.abs(off).toFixed(1)} ${off > 0 ? "lower" : "higher"} than the lab value. Orbital values average many kilometers of ground` : ""}</dd></div>` : ""}</dl>` : ""}${go}</div>`;
 }
 let P;
 function panel() {
@@ -230,9 +225,9 @@ function panel() {
   $("body").innerHTML = `${landing(p)}
 <div class="blk"><h3>Ground ${T.m}</h3><div class="nums"><div><b>${p.z < 0 ? "−" : "+"}${Math.abs(p.z).toLocaleString("en-US")} m</b>height</div><div><b>${f(p.sl)}°</b>slope across 4 km</div><div><b style="font-size:17px">${coord(S.lat, "N", "S")}<br>${coord(S.lon, "E", "W")}</b></div></div></div>
 <div class="blk"><h3>Temperature ${T.m}</h3><div class="nums"><div><b>${has ? show(p.tx) : "–"}</b>${has ? C(p.tx) + " °C, hottest" : "no data"}</div><div><b>${has ? show(p.tn) : "–"}</b>${has ? C(p.tn) + " °C, coldest" : "no data"}</div><div><b id="tnow"></b><span id="tnowc"></span></div></div>
-<div class="chart">${chart(p)}</div><div class="keys"><span><i style="background:#4C84F0"></i>Surface, NASA</span>${p.cn.some(x => x !== null) ? '<span><i style="background:#C08A1A"></i>Below the surface, China</span>' : ""}</div>${p.gaps ? `<p>${p.gaps} of 24 hourly averages are missing here, so the true extremes may be wider.</p>` : ""}</div>
+<div class="chart">${chart(p)}</div><div class="keys"><span><i style="background:#4C84F0"></i>Surface, NASA</span>${p.cn.some(x => x !== null) ? '<span><i style="background:#C08A1A"></i>Below the surface, China</span>' : ""}</div>${p.gaps ? `<p>NASA has no reading for ${p.gaps} of 24 hours here, so the true extremes may be wider.${(k => k ? ` We estimated ${k === p.gaps ? k === 1 ? "it" : "them" : `${k} of them`} from China's readings.` : "")(p.full.filter(x => x !== null).length - 24 + p.gaps)}</p>` : ""}</div>
 <div class="blk"><h3>Sunlight ${T.o}</h3><div class="nums"><div><b id="sun"></b>W/m² on level ground now</div><div><b id="elev"></b>Sun height now</div><div><b>${Math.round(p.noon)}</b>W/m² at noon</div></div></div>
-<div class="blk"><h3>Surface material ${T.e}</h3>${m ? `<p><b>${m.kind}.</b></p><p>Confidence: <b>${m.sure}.</b> ${m.why}</p><dl><div><dt>Iron (FeO) ${T.m}</dt><dd>${f(m.fe)} ± ${f(m.feS)} wt%; finer map: ${f(p.hd)}</dd></div><div><dt>Titanium (TiO₂) ${T.m}</dt><dd>${f(m.ti)} ± ${f(m.tiS)} wt%</dd></div></dl>` : "<p>No composition data here.</p>"}</div>
+<div class="blk"><h3>Surface material ${T.e}</h3>${m ? `<p><b>${m.kind}.</b></p><p>Confidence: <b>${m.sure}.</b> ${m.why}</p><dl><div><dt>Iron (FeO) ${p.jp === null ? T.m : T.o}</dt><dd>${f(m.fe)} wt%, ${p.jp === null ? "from NASA" : `the average of NASA's ${f(p.hd)} and Japan's ${f(p.jp)}`}</dd></div><div><dt>Titanium (TiO₂) ${T.m}</dt><dd>${f(m.ti)} ± ${f(m.tiS)} wt%</dd></div></dl>` : "<p>No composition data here.</p>"}</div>
 ${compare(p)}
 <div class="blk"><h3>Recreate it in a chamber</h3><dl>
 <div><dt>Temperature range ${T.m}</dt><dd>${has ? `${Math.floor(p.tn)} to ${Math.ceil(p.tx)} K (${C(p.tn)} to ${C(p.tx)} °C)` : "No data"}</dd></div>
@@ -297,11 +292,12 @@ new ResizeObserver(() => { draw(); }).observe($("stage"));
   try { initGL(); } catch (e) { $("load").textContent = "This browser can't show 3D graphics. Turn on WebGL or try another browser."; return; }
   { const c = $("gl"), w = c.clientWidth, h = c.clientHeight, room = (innerWidth > 960 ? Math.min(h, w - PANEL) : Math.min(w, h)) * .46; FIT = S.cam.d = clamp(Math.hypot(1, h / 2 / Math.tan(19 * RAD) / room), 2.5, 6); } // whole Moon in view
   let done = 0; const jobs = [["tC", "color.jpg"], ["tR", "relief.jpg"]].map(([u, f]) => tex("data/" + f).then(t => { mat.uniforms[u].value = t; draw(); }));
-  for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp", "ce2", ["ce2d", "ce2_diff"], ["feoJ", "feo_jp"]].map(k => [k].flat())) jobs.push(grid(`data/${k.at(-1)}.png`).then(g => { G[k[0]] = g; }));
+  for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp", "ce2", ["ce2d", "ce2_diff"], ["feoJ", "feo_jp"], ["fill", "temp_fill"]].map(k => [k].flat())) jobs.push(grid(`data/${k.at(-1)}.png`).then(g => { G[k[0]] = g; }));
   jobs.push(fetch("data/lp2deg.csv").then(r => { if (!r.ok) throw Error("lp2deg"); return r.text(); }).then(t => { G.lp = t.trim().split(/\r?\n/).slice(1).map(r => r.split(",").map(Number)); }));
   jobs.push(fetch("data/places.csv").then(r => { if (!r.ok) throw Error("places"); return r.text(); }).then(t => { PLACES = csv(t).slice(1).map(([kind, n, lat, lon, km, o]) => ({ kind, n, lat: +lat, lon: +lon, km: +km, o, v: vec(+lat, +lon) })); draw(); }));
   jobs.forEach(j => j.then(() => { $("load").textContent = `Loading the Moon: ${++done} of ${jobs.length} files`; }, () => {}));
   try { await Promise.all(jobs); } catch (e) { $("load").textContent = `A data file didn't load (${e.message}). Reload the page to try again.`; return; }
+  for (let i = 0; i < G.temp.d.length; i++) if (!G.temp.d[i]) G.temp.d[i] = G.fill.d[i];
   G.ready = true; $("load").hidden = true; panel(); paint(); draw();
 })();
 }

@@ -23,10 +23,8 @@
     <div class="left hud panel" id="panel">
       <div class="grp" role="group" aria-label="Data layers"><div class="h">Color the Moon by</div>
         <button class="tog" data-layer="height" aria-pressed="false">Height <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="temp" aria-pressed="false">Temperature, NASA <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="temp_cn" aria-pressed="false">Temperature, China <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="iron" aria-pressed="false">Iron, NASA <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="iron_jp" aria-pressed="false">Iron, Japan <span class="tag o">modeled</span></button>
+        <button class="tog" data-layer="temp" aria-pressed="false">Temperature <span class="tag m">measured</span></button>
+        <button class="tog" data-layer="iron" aria-pressed="false">Iron <span class="tag o">modeled</span></button>
         <div id="key" hidden><canvas id="bar" width="180" height="8"></canvas><div class="lbl" id="ticks"></div><p id="keynote"></p></div>
       </div>
       <div class="grp" role="group" aria-label="Places"><div class="h">Places</div>
@@ -64,7 +62,7 @@
   <h2>How sure is each number?</h2>
   <div class="trio">
     <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, and NASA's iron and titanium.</p></div>
-    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Japan's iron map, worked out from the color of the surface.</p></div>
+    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Iron averaged from NASA's measured map and Japan's, which is worked out from the color of the surface.</p></div>
     <div><span class="tag e">estimated</span><p>Our judgment from the measurements. Ground type and closest simulant. Check these against samples before you rely on them.</p></div>
   </div>
 </section>
@@ -77,9 +75,9 @@
   <ul class="cav">
     <li>Height is averaged over about 4 km and slope is measured across about 4 km. A lander-sized patch can be much steeper or rougher.</li>
     <li>Temperatures are averages over cells about 15 km wide at the equator, from 2009 to 2015. Shadows, boulders and small craters inside a cell can be far hotter or colder. Near the poles, seasons are mixed together.</li>
-    <li>Iron and titanium values with an uncertainty describe an area about 150 km across. The iron map is finer but still blurs sharp boundaries.</li>
+    <li>Iron and titanium values with an uncertainty describe an area about 150 km across. The iron map is finer but still blurs sharp boundaries. Against 11 returned samples, its typical error is about 3 wt%.</li>
     <li>Ground type uses our own cut-offs on iron: under 8 wt% FeO is highlands, 8 to 13 is mixed, above 13 is mare.</li>
-    <li>China's Chang'e-2 temperatures come from below the surface and NASA's from the surface itself, so the two are not meant to match. Compare each with the usual gap instead.</li>
+    <li>China's Chang'e-2 temperatures come from below the surface and NASA's from the surface itself, so we never average them. The temperature map shows NASA's readings, and uses China's only to estimate the hours NASA missed.</li>
   </ul>
 </section>
 </div>

@@ -8,6 +8,7 @@ All grids are simple cylindrical, north up, first column at 180 W, east positive
   tmin/tmax   16-bit, 2 px/deg   lowest and highest quarter-hour mean; value / 10 = K, 0 = no data
   feo.png     16-bit, 2 px/deg   value / 100 = FeO wt%
   lp2deg.csv  Lunar Prospector archived abundances with 1-sigma, wt%
+  temp_fill.png 16-bit, 2 px/deg Surface temperature estimated from Chang'e-2, only where temp.png has a gap; value / 10 = K
   feo_jp.png  16-bit, 2 px/deg   Kaguya FeO, value / 100 = wt%, 0 = no data (beyond 50 N/S)
   ce2.png     16-bit, 2 px/deg   Chang'e-2 37 GHz, 12 two-hour maps stacked; value / 10 = K, 0 = no data
   ce2_diff.png 8-bit, 1 px/deg   Chang'e-2 minus the archive's thermal model, 12 maps; value / 2 - 60 = K, 0 = no data
@@ -158,6 +159,31 @@ def kaguya():
     return dict(repaired=int(bad.sum()), share=float(bad.mean()), wt=[float(g.min()), float(g.max())])
 
 
+def fill():
+    """Estimate missing Diviner hours from Chang'e-2. Run after diviner and change.
+
+    Chang'e-2 senses below the surface, so its reading is shifted by the usual surface-minus-Chang'e-2 gap for that hour and
+    5-degree latitude band. Bands where that recipe misses known Diviner values by more than 15 K (68% of cells) stay empty.
+    """
+    n = np.asarray(Image.open(OUT / "temp.png")).reshape(24, 360, 720) / 10
+    c = np.asarray(Image.open(OUT / "ce2.png")).reshape(12, 360, 720) / 10
+    n[n == 0] = np.nan; c[c == 0] = np.nan
+    out, err = np.zeros((24, 360, 720)), []
+    for h in range(24):
+        k = h // 2  # Chang'e-2 bins are centred on odd hours, so even hours use both neighbours, or one if the other is empty
+        for cn in ([c[k]] if h % 2 else [(c[k - 1] + c[k]) / 2, c[k - 1], c[k]]):
+            for b in range(0, 360, 10):
+                s = slice(b, b + 10); d = n[h, s] - cn[s]
+                if np.isfinite(d).sum() < 200: continue
+                off = np.nanmedian(d); e = np.nanpercentile(np.abs(d - off), 68)
+                if e > 15: continue
+                gap = np.isnan(n[h, s]) & np.isfinite(cn[s]) & (out[h, s] == 0)
+                out[h, s][gap] = (cn[s] + off)[gap]; err.append((gap.sum(), e))
+    save16("temp_fill.png", np.rint(out * 2).reshape(-1, 720) * 5)
+    w, e = np.array(err).T
+    return dict(gaps=float(np.isnan(n).mean()), share_of_gaps_filled=float((out > 0).sum() / np.isnan(n).sum()), typical_error_k=float((w * e).sum() / w.sum()))
+
+
 KINDS = {"Crater, craters": "crater", "Astronaut-named features": "crater", "Dorsum, dorsa": "ridge", "Mons, montes": "mountain", "Vallis, valles": "valley",
          "Rima, rimae": "rille", "Rupes, rupēs": "cliff", "Promontorium, promontoria": "headland", "Catena, catenae": "chain", "Mare, maria": "sea", "Oceanus, oceani": "sea",
          "Lacus, lacūs": "lake", "Sinus, sinūs": "bay", "Palus, paludes": "marsh", "Planitia, planitiae": "plain"}
@@ -187,6 +213,6 @@ def places():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = dict(terrain=terrain, photo=photo, diviner=diviner, iron=iron, change=change, kaguya=kaguya, places=places)
+    steps = dict(terrain=terrain, photo=photo, diviner=diviner, iron=iron, change=change, fill=fill, kaguya=kaguya, places=places)
     for s in sys.argv[1:] or steps:
         print(s, json.dumps(steps[s]()), flush=True)
