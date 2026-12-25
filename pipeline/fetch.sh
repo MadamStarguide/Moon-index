@@ -13,6 +13,9 @@ get $GEO/missions/lunarp/reduced/ironhd.txt ironhd.txt
 for e in lbl tab; do get $GEO/lunar/lp-l-grs-5-elem-abundance-v1/lp_9001/data/lpgrs_high1_elem_abundance_2deg.$e lpgrs_2deg.$e; done
 for e in lbl img; do get https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/LDEM_16.${e^^} ldem_16.$e; done
 get $SVS/lroc_color_16bit_srgb_4k.tif lroc_color_16bit_srgb_4k.tif
+mkdir -p poles; for f in LDEM_60S_240M LDEM_60N_240M LDEM_80S_80M LDEM_80N_80M LDEM_85S_40M LDEM_85N_40M; do
+  get https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/$f.IMG poles/$f.IMG
+done
 mkdir -p change; for k in temp datminus; do
   get $GEO/Lunar/urn-nasa-pds-chang_e_microwave_processed/data/maps/ce2_t4_${k}_32ppd.fits change/ce2_t4_${k}_32ppd.fits
 done
