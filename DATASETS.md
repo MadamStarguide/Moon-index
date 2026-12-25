@@ -17,7 +17,7 @@
 
 | Country | What they hold | Terms | What is needed |
 |---|---|---|---|
-| Japan (JAXA) | More Kaguya data: gamma rays, magnetic field, radar, terrain camera | Free, commercial use allowed, credit required | Madam's OK to download from JAXA's own site |
+| Japan (JAXA) | More Kaguya data: gamma rays, magnetic field, radar, terrain camera | [Free, commercial use allowed, compatible with CC BY 4.0](https://www.isas.jaxa.jp/en/researchers/data-policy/), credit required, no registration mentioned | Madam's OK to download from JAXA's own site |
 | India (ISRO) | Chandrayaan-2 and 3 | Non-profit scientific use only; no commercial use, no sharing on without permission | Written permission from ISRO |
 | Europe (ESA) | SMART-1 | CC BY-NC 3.0 IGO, so no commercial use | A license from ESA (data.licences@esa.int) |
 | South Korea (KARI, KASI) | Danuri gamma-ray data | Site says all rights reserved; no license found | Written permission |
