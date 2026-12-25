@@ -3,10 +3,13 @@ const $ = i => document.getElementById(i), RAD = Math.PI / 180, SOLAR = 1361, DA
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mod = (x, m) => ((x % m) + m) % m, wrap = l => mod(l + 180, 360) - 180;
 const C = k => String(Math.round(k - 273.15)).replace('-', '−'), show = k => `${Math.round(k)} K`;
 
-/* ---- places: IAU/USGS Gazetteer of Planetary Nomenclature (center lat, east lon) ---- */
-const PLACES = [["Mare Imbrium",34.7,-14.9,572],["Mare Serenitatis",27.3,18.4,337],["Mare Tranquillitatis",8.4,30.8,438],["Mare Crisium",16.2,59.1,278],["Oceanus Procellarum",20.7,-56.7,1296],
-["Mare Nubium",-20.6,-17.3,357],["Mare Humorum",-24.5,-38.6,210],["Mare Nectaris",-15.2,34.6,170],["Mare Fecunditatis",-7.8,53.7,420],["Mare Frigoris",57.6,0,723],["Mare Orientale",-19.9,-94.7,147],
-["Mare Moscoviense",27.3,148.1,138],["Tycho",-43.3,-11.2,43],["Copernicus",9.6,-20.1,48],["Aristarchus",23.7,-47.5,20],["Shackleton",-89.7,129.8,10],["Apollo crater",-36.1,-151.8,262],["Von Kármán",-44.5,176.3,93]];
+/* ---- places: every IAU-named feature except lettered satellite craters, largest first ---- */
+let PLACES = [];
+const KINDS = [["crater", "Craters", "Crater"], ["ridge", "Ridges", "Wrinkle ridge"], ["mountain", "Mountains", "Mountain or range"], ["valley", "Valleys", "Valley"], ["rille", "Rilles (long, narrow channels)", "Rille"], ["sea", "Seas (dark plains)", "Sea, a dark lava plain"], ["small", "Lakes, bays, marshes and plains", ""],
+ ["edge", "Cliffs and headlands", ""], ["chain", "Crater chains", "Crater chain"]];
+const GROUP = { lake: "small", bay: "small", marsh: "small", plain: "small", cliff: "edge", headland: "edge" }, SAY = { lake: "Lake, a small dark plain", bay: "Bay, the edge of a dark plain", marsh: "Marsh, a small dark plain", plain: "Plain", cliff: "Cliff", headland: "Headland" };
+const kindOf = p => GROUP[p.kind] || p.kind, called = p => p.n === "Apollo" ? "Apollo crater" : p.n, ROUND = new Set(["crater", "sea", "lake", "bay", "marsh", "plain"]);
+function csv(t) { const out = []; let row = [], v = "", q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c !== '"') v += c; else if (t[i + 1] === '"') { v += c; i++; } else q = false; } else if (c === '"') q = true; else if (c === ",") { row.push(v); v = ""; } else if (c === "\n") { row.push(v); out.push(row); row = []; v = ""; } else if (c !== "\r") v += c; } if (v || row.length) { row.push(v); out.push(row); } return out; }
 /* ---- every soft landing: NASA NSSDC table of lunar artifacts (LRO positions where the craft has been imaged) ----
    name, lat, east lon, date (UTC), country, crewed, outcome note, sample {kg, FeO wt% measured in a lab, note} */
 const NATION = { US: ["United States", "#4C84F0"], SU: ["Soviet Union", "#C9447E"], CN: ["China", "#C08A1A"], OT: ["India and Japan", "#17A89A"] };
@@ -53,9 +56,11 @@ const PD = "Public domain (NASA PDS)", SRC = [
  ["Iron map","Lunar Prospector gamma-ray spectrometer, half-degree FeO. Lawrence et al. 2002","https://pds-geosciences.wustl.edu/missions/lunarp/reduced_special.html","Half-degree cells, no uncertainty given. The archive says this is a special product, not peer reviewed as an archive","Free to download from NASA PDS; cite the authors"],
  ["Iron, titanium, aluminum","Lunar Prospector gamma-ray and neutron abundances, version 1. Prettyman et al. 2006","https://pds-geosciences.wustl.edu/missions/lunarp/grs_elem_abundance.html","The instrument sees areas about 150 km across. One-sigma uncertainty given",PD],
  ["Simulants","Exolith Lab data sheets; NASA ARES simulant pages","https://ares.jsc.nasa.gov/projects/simulants/","Bulk chemistry only","Facts cited to their publisher"],
+ ["Temperature from China","Chang'e-2 microwave radiometer, 37 GHz map. Processed for the NASA PDS by St. Clair, Brown, Feng, Million and Siegler from data released by CNSA and NAOC, China","https://pds-geosciences.wustl.edu/missions/chang'e/index.htm","Two-hour averages from October 2010 to June 2011, shown in half-degree cells. Senses heat from below the surface. 75° N to 75° S",PD],
+ ["Iron from Japan","Kaguya Multiband Imager FeO map. Lemelin et al. 2016, hosted by USGS. ©JAXA/SELENE","https://astrogeology.usgs.gov/search/map/kaguya_lunar_multiband_imager_mi_derived_feo_weight_percent_50n50s_512ppd_59mpp","Calculated from the color of the surface. We take the median of about 1,000 pixels per half-degree cell. Faulty camera strips (0.5% of cells) are filled from the cells beside them. 50° N to 50° S","Free to use with credit to JAXA, including commercially"],
  ["Moon landings","NASA NSSDC, Location of Objects on the Moon","https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html","28 soft landings through December 2026. Most positions come from LRO images. Crashes are left out","NASA: generally no US copyright; credit NASA"],
  ["Returned samples","Soil iron: Gillis et al. 2004 (Apollo, Luna); Li et al. 2022 and 2024 (Chang'e 5 and 6). Rock types: Lunar Sample Compendium; Basilevsky. Masses: National Academies 2019","https://epsc.wustl.edu/~rlk/papers/gillis_et_al_2004_gca.pdf","Lab measurements of soil brought back to Earth. Ages: Nature 2021 and 2024","Facts cited to their authors"],
- ["Place names","IAU / USGS Gazetteer of Planetary Nomenclature","https://planetarynames.wr.usgs.gov/","Center points of 18 large features","Public domain (USGS)"]];
+ ["Place names","IAU / USGS Gazetteer of Planetary Nomenclature","https://planetarynames.wr.usgs.gov/","2,016 named features. The 7,000 or so lettered craters, such as Tycho A, are left out","Public domain (USGS)"]];
 for (const [a, b, u, d, t] of SRC) { const r = $("src").tBodies[0].insertRow(); r.insertCell().textContent = a; const l = document.createElement("a"); l.href = u; l.textContent = b; r.insertCell().append(l); r.insertCell().textContent = d; r.insertCell().textContent = t; }
 
 /* ---- lossless grid reader: a canvas can alter pixel values, so read PNG samples directly ---- */
@@ -80,7 +85,7 @@ const cell = (g, lat, lon, rows = g.h) => Math.min(rows - 1, Math.floor((90 - la
 const at = (g, lat, lon) => g.d[cell(g, lat, lon)];
 
 /* ---- state ---- */
-const G = {}, S = { lat: .67416, lon: 23.47314, site: null, hover: null, sub: 23.47, layer: null, cam: { lat: 8, lon: 12, d: 3.4 }, on: { photo: true, sun: false, relief: true, names: true, sites: true }, lim: { lo: 100, hi: 400 } };
+const G = {}, S = { lat: .67416, lon: 23.47314, site: null, place: null, hover: null, sub: 23.47, layer: null, cam: { lat: 8, lon: 12, d: 3.4 }, on: { photo: true, sun: false, relief: true, names: true, sites: true }, lim: { lo: 100, hi: 400 } };
 try { const l = JSON.parse(localStorage.moonLim || "0"); if (l && isFinite(l.lo) && isFinite(l.hi)) S.lim = l; } catch {}
 const hourAt = lon => mod(12 + (lon - S.sub) / 15, 24);
 function tempAt(lat, lon, h) { const g = G.temp; if (!g) return null; const i = cell(g, lat, lon, 360), a = Math.floor(h) % 24, f = h - Math.floor(h), n = 360 * 720; const x = g.d[a * n + i], y = g.d[(a + 1) % 24 * n + i]; return x && y ? (x * (1 - f) + y * f) / 10 : null; }
@@ -95,7 +100,7 @@ vec3 up=vec3(0.,1.,0.);vec3 f=normalize(eye);vec3 r=normalize(cross(up,f)+vec3(1
 float head=max(dot(m,L),0.);float sh=mix(1.15*head+.12,1.25*max(dot(m,sun),0.)*smoothstep(-.06,.05,dot(n,sun))+.05,sunOn*(1.-data));
 vec4 d=texture2D(tD,vu);vec3 o=c*sh;if(data>.5){float k=.62+.5*head;vec3 q=d.rgb*k;float s=dot(n,sun);if(sunOn>.5)q=mix(vec3(1.),q,smoothstep(0.,.008,abs(s)));o=mix(c*.3*sh,q,d.a);}
 gl_FragColor=vec4(o,1.);}`;
-let R, scene, cam, mat, dataTex, queued = false;
+const PANEL = 262; let R, scene, cam, mat, dataTex, queued = false;
 const vec = (lat, lon) => new THREE.Vector3(Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD), -Math.cos(lat * RAD) * Math.sin(lon * RAD));
 const W = 720, H = 360, px = new Uint8Array(W * H * 4);
 function initGL() {
@@ -107,9 +112,8 @@ function initGL() {
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), mat));
 }
 const tex = u => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = R.capabilities.getMaxAnisotropy(); ok(t); }, undefined, () => no(Error(u))));
-const labels = PLACES.map(p => { const s = document.createElement("span"); s.textContent = p[0]; $("names").append(s); return [s, p, THREE_vec(p[1], p[2])]; });
-function THREE_vec(a, b) { return window.THREE ? vec(a, b) : null; }
-for (const s of SITES) { s.v = THREE_vec(s.lat, s.lon); s.el = document.createElement("i"); s.el.className = "mk" + (s.crew ? " crew" : "") + (s.approx ? " approx" : ""); s.el.style.setProperty("--c", NATION[s.by][1]); s.lb = document.createElement("span"); s.lb.className = "ml"; s.lb.textContent = s.n; $("names").append(s.el, s.lb); }
+const pool = Array.from({ length: 34 }, () => { const s = document.createElement("span"); s.hidden = true; $("names").append(s); return s; });
+for (const s of SITES) { s.v = window.THREE ? vec(s.lat, s.lon) : null; s.el = document.createElement("i"); s.el.className = "mk" + (s.crew ? " crew" : "") + (s.approx ? " approx" : ""); s.el.style.setProperty("--c", NATION[s.by][1]); s.lb = document.createElement("span"); s.lb.className = "ml"; s.lb.textContent = s.n; $("names").append(s.el, s.lb); }
 S.site = SITES.find(s => s.n === "Apollo 11");
 const byPick = [...SITES].sort((a, b) => b.crew - a.crew);
 function siteAt(x, y) { if (!S.on.sites) return null; let best = null, d = 13; for (const s of byPick) if (s.xy) { const e = Math.hypot(s.xy[0] - x, s.xy[1] - y); if (e < d - .5) { d = e; best = s; } } return best; }
@@ -118,32 +122,42 @@ function project(v, w, h) { if (v.dot(cam.position) < 1.02) return null; const q
 function render() {
   queued = false; if (!R) return; const c = $("gl"), w = c.clientWidth, h = c.clientHeight;
   if (render.w !== w || render.h !== h) { R.setSize(w, h, false); render.w = w; render.h = h; cam.aspect = w / h; }
-  const wide = innerWidth > 960; cam.fov = w < h ? 38 * Math.min(1.5, h / w) : 38; wide ? cam.setViewOffset(w, h, -118, 0, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix();
+  const wide = innerWidth > 960; cam.fov = w < h ? 38 * Math.min(1.5, h / w) : 38; wide ? cam.setViewOffset(w, h, -PANEL / 2, 0, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix();
   cam.position.copy(vec(S.cam.lat, S.cam.lon)).multiplyScalar(S.cam.d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
   const u = mat.uniforms; u.eye.value.copy(cam.position); u.sun.value.copy(vec(0, S.sub)); u.photo.value = +S.on.photo; u.relief.value = +S.on.relief; u.sunOn.value = +S.on.sun; u.data.value = S.layer ? 1 : 0;
   R.render(scene, cam);
-  const boxes = [], hit = (x, y, hw) => boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 16), first = s => (s === S.site) * 4 + (s === S.hover) * 2 + s.crew;
-  for (const s of SITES) { s.xy = S.on.sites ? project(s.v, w, h) : null; if (s.xy && wide && s.xy[0] < 236 && s.xy[1] < $("panel").offsetTop + $("panel").offsetHeight) s.xy = null; s.el.hidden = !s.xy; if (s.xy) { s.el.style.transform = `translate(${s.xy[0]}px,${s.xy[1]}px)`; boxes.push([s.xy[0], s.xy[1], 6]); } }
+  const pb = $("panel").offsetTop + $("panel").offsetHeight, boxes = [], hit = (x, y, hw) => boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < 16), first = s => (s === S.site) * 4 + (s === S.hover) * 2 + s.crew;
+  for (const s of SITES) { s.xy = S.on.sites ? project(s.v, w, h) : null; if (s.xy && wide && s.xy[0] < PANEL && s.xy[1] < pb) s.xy = null; s.el.hidden = !s.xy; if (s.xy) { s.el.style.transform = `translate(${s.xy[0]}px,${s.xy[1]}px)`; boxes.push([s.xy[0], s.xy[1], 6]); } }
   for (const s of [...SITES].sort((a, b) => first(b) - first(a))) { s.lb.hidden = true; if (!s.xy) continue; const hw = s.n.length * 3.3 + 5, side = [1, -1].find(k => { const x = s.xy[0] + k * (hw + 11); return x - hw > 0 && x + hw < w && !hit(x, s.xy[1], hw); }) ?? (first(s) > 1 ? 1 : 0); if (!side) continue; const x = s.xy[0] + side * (hw + 11); boxes.push([x, s.xy[1], hw]); s.lb.hidden = false; s.lb.style.transform = `translate(${x}px,${s.xy[1]}px) translate(-50%,-50%)`; }
-  for (const [el, p, v] of labels) { const q = S.on.names && p[3] * 3.4 / S.cam.d > (wide ? 130 : 260) && project(v, w, h); let ok = !!q;
-    if (ok) { const hw = p[0].length * 3.2 + 4; if (wide && q[0] - hw < 236 || q[0] - hw < 0 || q[0] + hw > w) ok = false; if (hit(q[0], q[1], hw)) ok = false; if (ok) boxes.push([q[0], q[1], hw]); }
-    el.hidden = !ok; if (ok) el.style.transform = `translate(${q[0]}px,${q[1]}px) translate(-50%,-50%)`; }
+  let used = 0; const R1 = h / 2 / Math.tan(cam.fov / 2 * RAD) / Math.sqrt(S.cam.d ** 2 - 1), px = p => p.km / 1737.4 * R1;
+  if (S.on.names || S.place) for (const p of S.place ? [S.place, ...PLACES] : PLACES) {
+    const me = p === S.place, big = px(p); if (used === pool.length || !me && big < 26) break; if (me && used || !me && (!S.on.names || p.kind === "sea" ? big < 40 : big < (wide ? 34 : 44))) continue;
+    if (!S.on.names && !me) break; const q = project(p.v, w, h), t = called(p), hw = t.length * 3.2 + 4, y = me ? q && q[1] + 20 : q && q[1]; if (!q) continue;
+    if (!me && (wide && q[0] - hw < PANEL && y < pb || q[0] - hw < 0 || q[0] + hw > w || hit(q[0], y, hw))) continue;
+    boxes.push([q[0], y, hw]); const el = pool[used++]; el.textContent = t; el.hidden = false; el.className = me ? "me" : ""; el.style.transform = `translate(${q[0]}px,${y}px) translate(-50%,-50%)`; }
+  for (let i = used; i < pool.length; i++) pool[i].hidden = true;
   const q = project(vec(S.lat, S.lon), w, h); $("pin").hidden = !q; if (q) $("pin").style.transform = `translate(${q[0]}px,${q[1]}px)`;
 }
 
 /* ---- data colors ---- */
 const LAY = {
   height: { stops: [[-9000,"#0B2E66"],[-4500,"#3F7FD0"],[0,"#C9CED4"],[5000,"#D08A4A"],[10800,"#6B2F0E"]], ticks: ["−9 km","0","+10.8 km"], note: "Height above or below a 1,737.4 km sphere. Laser altimeter." },
-  temp: { stops: [[20,"#120A12"],[90,"#4A1B1E"],[180,"#96382A"],[270,"#DB6B3C"],[340,"#F7A673"],[400,"#FFF0DC"]], ticks: ["20 K","210 K","400 K"], note: "Average temperature at the time on the slider. Unfilled cells have no data." },
-  iron: { stops: [[0,"#0C2B2C"],[6,"#1C5F5C"],[12,"#2FA094"],[18,"#86D9C6"],[24,"#EAFBF4"]], ticks: ["0","12","24 wt%"], note: "Iron, given as FeO by weight, in the top few tens of cm." } };
+  temp: { stops: [[20,"#120A12"],[90,"#4A1B1E"],[180,"#96382A"],[270,"#DB6B3C"],[340,"#F7A673"],[400,"#FFF0DC"]], ticks: ["20 K","210 K","400 K"], note: "NASA Diviner. Average surface temperature at the time on the slider. Unfilled cells have no data." },
+  temp_cn: { stops: null, ticks: ["20 K", "210 K", "400 K"], note: "China's Chang'e-2, 37 GHz, on the same color scale. It senses heat from below the surface, so days look cooler and nights warmer." },
+  iron: { stops: [[0,"#0C2B2C"],[6,"#1C5F5C"],[12,"#2FA094"],[18,"#86D9C6"],[24,"#EAFBF4"]], ticks: ["0","12","24 wt%"], note: "Iron, given as FeO by weight, in the top few tens of cm. NASA Lunar Prospector." },
+  iron_jp: { stops: null, ticks: ["0", "12", "24 wt%"], note: "Japan's Kaguya. Calculated from surface color, 50° N to 50° S, on the same color scale." } };
+LAY.temp_cn.stops = LAY.temp.stops; LAY.iron_jp.stops = LAY.iron.stops;
+const NEED = { height: "height", temp: "temp", temp_cn: "ce2", iron: "feo", iron_jp: "feoJ" }, timed = () => S.layer === "temp" || S.layer === "temp_cn";
 for (const l of Object.values(LAY)) { const a = l.stops[0][0], b = l.stops.at(-1)[0], hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); l.a = a; l.b = b; l.lut = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) { const x = a + (b - a) * i / 255; let k = 1; while (k < l.stops.length - 1 && x > l.stops[k][0]) k++; const [x0, c0] = l.stops[k - 1], [x1, c1] = l.stops[k], f = (x - x0) / (x1 - x0), p = hex(c0), q = hex(c1); for (let j = 0; j < 3; j++) l.lut[i * 3 + j] = p[j] + (q[j] - p[j]) * f; } }
 function paint() {
   const l = LAY[S.layer]; if (!l || !dataTex) return;
-  if (S.layer === "temp" && !G.temp || S.layer === "iron" && !G.feo || S.layer === "height" && !G.height) return;
+  if (!G[NEED[S.layer]]) return;
   const T = G.temp?.d, n = W * H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = ((H - 1 - y) * W + x) * 4; let v = null;
     if (S.layer === "temp") { const h = hourAt(-179.75 + x / 2), a = Math.floor(h) % 24, f = h - Math.floor(h), p = T[a * n + i], q = T[(a + 1) % 24 * n + i]; if (p && q) v = (p * (1 - f) + q * f) / 10; }
+    else if (S.layer === "temp_cn") v = G.ce2.d[Math.floor(hourAt(-179.75 + x / 2) / 2) % 12 * n + i] / 10 || null;
+    else if (S.layer === "iron_jp") v = G.feoJ.d[i] / 100 || null;
     else if (S.layer === "iron") v = G.feo.d[i] / 100; else v = G.height.d[(y * 4 + 2) * 2880 + x * 4 + 2] - 10000;
     if (v === null) { px[o + 3] = 0; continue; } const k = clamp(Math.round((v - l.a) / (l.b - l.a) * 255), 0, 255) * 3; px[o] = l.lut[k]; px[o + 1] = l.lut[k + 1]; px[o + 2] = l.lut[k + 2]; px[o + 3] = 255; }
   dataTex.needsUpdate = true;
@@ -153,23 +167,24 @@ function setLayer(k) { S.layer = S.layer === k ? null : k; document.querySelecto
 
 /* ---- spot answer ---- */
 const coord = (a, p, n) => `${Math.abs(a).toFixed(2)}° ${a >= 0 ? p : n}`;
-function near(lat, lon) { const v = [lat, lon].map(x => x * RAD); let best = null; for (const p of PLACES) { const a = Math.acos(clamp(Math.sin(v[0]) * Math.sin(p[1] * RAD) + Math.cos(v[0]) * Math.cos(p[1] * RAD) * Math.cos(v[1] - p[2] * RAD), -1, 1)) * 1737.4; if (a < p[3] * .9 && (!best || p[3] < best[3])) best = p; } return best; }
+function near(lat, lon) { const v = vec(lat, lon); let best = null; for (const p of PLACES) if (ROUND.has(p.kind) && p.km < (best?.km ?? 1e9) && Math.acos(clamp(v.dot(p.v), -1, 1)) * 1737.4 < p.km / 2) best = p; return best; }
 function lpAt(lat, lon) { return G.lp?.find(r => lat >= r[0] && lat <= r[1] && lon >= r[2] && lon <= r[3]); }
 function spot() {
   const { lat, lon } = S, hS = hourAt(lon), z = at(G.height, lat, lon) - 10000, sl = at(G.slope, lat, lon) / 4, tn = at(G.tmin, lat, lon) / 10, tx = at(G.tmax, lat, lon) / 10;
   const curve = Array.from({ length: 24 }, (_, h) => { const x = G.temp.d[h * W * H + cell(G.temp, lat, lon, 360)]; return x ? x / 10 : null; });
   let ramp = 0, gaps = 0; for (let i = 0; i < 24; i++) { const a = curve[i], b = curve[(i + 1) % 24]; if (a === null) gaps++; if (a !== null && b !== null && Math.abs(b - a) > Math.abs(ramp)) ramp = b - a; }
-  const noon = SOLAR * Math.cos(lat * RAD), hd = at(G.feo, lat, lon) / 100, lp = lpAt(lat, lon);
-  return { lat, lon, z, sl, tn, tx, curve, ramp: ramp / DAY_H, gaps, noon, hd, lp, mat: material(hd, lp) };
+  const noon = SOLAR * Math.cos(lat * RAD), hd = at(G.feo, lat, lon) / 100, lp = lpAt(lat, lon), jp = at(G.feoJ, lat, lon) / 100 || null, ci = cell(G.ce2, lat, lon, 360), di = cell(G.ce2d, lat, lon, 180);
+  const cn = Array.from({ length: 12 }, (_, k) => G.ce2.d[k * W * H + ci] / 10 || null), diff = Array.from({ length: 12 }, (_, k) => { const x = G.ce2d.d[k * 360 * 180 + di]; return x ? x / 2 - 60 : null; });
+  return { lat, lon, z, sl, tn, tx, curve, ramp: ramp / DAY_H, gaps, noon, hd, lp, jp, cn, diff, mat: material(hd, lp, jp) };
 }
-function material(hd, lp) {
+function material(hd, lp, jp) {
   if (!lp) return null; const [, , , , fe, feS, ti, tiS, al, alS] = lp;
   // Our own cut-offs: published highlands soils sit near 4-6 wt% FeO and mare soils near 13-22 wt%.
-  const type = x => x < 8 ? 'highlands' : x < 13 ? 'mixed' : 'mare', split = type(fe) !== type(hd);
+  const type = x => x < 8 ? 'highlands' : x < 13 ? 'mixed' : 'mare', maps = [hd, jp].filter(x => x !== null), odd = maps.find(x => type(x) !== type(fe)), split = odd !== undefined;
   const kind = fe < 8 ? "Highlands-type soil, rich in pale feldspar" : fe < 13 ? "Mixed highlands and mare soil" : `Mare-type soil from dark basalt, ${ti >= 5 ? "high" : "low to medium"} titanium`;
-  const edge = Math.min(Math.abs(fe - 8), Math.abs(fe - 13)), gap = Math.abs(fe - hd);
+  const edge = Math.min(Math.abs(fe - 8), Math.abs(fe - 13)), gap = Math.max(...maps.map(x => Math.abs(fe - x)));
   const sure = split ? "Low" : edge > 2 * feS && gap < 2 ? "High" : edge > feS && gap < 4 ? "Medium" : "Low";
-  const why = sure === "High" ? "Two iron maps from the same instrument agree, and the value is well clear of our cut-offs." : `${gap >= 2 ? `Two iron maps from the same instrument differ by ${gap.toFixed(1)} wt%. ` : ""}${split ? `The finer map points to ${type(hd)} soil instead. ` : ""}${edge <= 2 * feS ? "The value is close to one of our cut-offs." : ""}`;
+  const why = sure === "High" ? `${jp === null ? "Two NASA iron maps agree" : "NASA and Japanese iron maps agree"}, and the value is well clear of our cut-offs.` : `${gap >= 2 ? `The iron maps differ by up to ${gap.toFixed(1)} wt%. ` : ""}${split ? `${odd === jp && type(hd) === type(fe) ? "Japan's map" : "NASA's finer map"} points to ${type(odd)} soil instead. ` : ""}${edge <= 2 * feS ? "The value is close to one of our cut-offs." : ""}`;
   const ranked = SIMS.map(s => ({ ...s, dist: Math.hypot((s.feo - fe) / 5, (s.ti - ti) / 2.5, (s.al - al) / 6) })).sort((a, b) => a.dist - b.dist);
   return { fe, feS, ti, tiS, al, alS, kind, sure, why, sim: ranked[0], next: ranked[1] };
 }
@@ -182,11 +197,26 @@ function verdict(p) {
 function chart(p) {
   const w = $("body").clientWidth - 28 || 340, h = 120, l = 30, b = 18, X = t => l + t / 24 * (w - l - 4), Y = k => 6 + (1 - k / 400) * (h - b - 6), v = [...p.curve, p.curve[0]];
   let d = "", pen = false; v.forEach((k, i) => { if (k === null) pen = false; else { d += `${pen ? "L" : "M"}${X(i).toFixed(1)} ${Y(k).toFixed(1)}`; pen = true; } });
-  return `<svg id="tc" viewBox="0 0 ${w} ${h}" role="img" aria-label="Surface temperature over one Moon day"><rect x="${X(6)}" y="6" width="${X(18) - X(6)}" height="${h - b - 6}" fill="rgba(79,209,255,.07)"/>${[0, 200, 400].map(k => `<line x1="${l}" x2="${w - 4}" y1="${Y(k)}" y2="${Y(k)}" stroke="rgba(110,190,230,.16)"/><text x="${l - 5}" y="${Y(k) + 3}" text-anchor="end">${k}</text>`).join("")}<path d="${d}" fill="none" stroke="#FF8A57" stroke-width="2" stroke-linejoin="round"/><line id="tl" y1="6" y2="${h - b}" stroke="#4FD1FF"/><circle id="td" r="4.5" fill="#FF8A57" stroke="#07111B" stroke-width="2"/>${[[0, "0h"], [6, "6h"], [12, "12h"], [18, "18h"], [24, "24h"]].map(([t, s]) => `<text x="${X(t)}" y="${h - 4}" text-anchor="${t === 24 ? "end" : t ? "middle" : "start"}">${s}</text>`).join("")}</svg>`;
+  let c = "", up = false, dots = ""; p.cn.forEach((k, i) => { if (k === null) { up = false; return; } const x = X(2 * i + 1).toFixed(1), y = Y(k).toFixed(1); c += `${up ? "L" : "M"}${x} ${y}`; up = true; dots += `<circle cx="${x}" cy="${y}" r="2.5" fill="#C08A1A"/>`; });
+  return `<svg id="tc" viewBox="0 0 ${w} ${h}" role="img" aria-label="Surface temperature over one Moon day"><rect x="${X(6)}" y="6" width="${X(18) - X(6)}" height="${h - b - 6}" fill="rgba(79,209,255,.07)"/>${[0, 200, 400].map(k => `<line x1="${l}" x2="${w - 4}" y1="${Y(k)}" y2="${Y(k)}" stroke="rgba(110,190,230,.16)"/><text x="${l - 5}" y="${Y(k) + 3}" text-anchor="end">${k}</text>`).join("")}<path d="${c}" fill="none" stroke="#C08A1A" stroke-width="2"/>${dots}<path d="${d}" fill="none" stroke="#4C84F0" stroke-width="2" stroke-linejoin="round"/><line id="tl" y1="6" y2="${h - b}" stroke="#4FD1FF"/><circle id="td" r="4.5" fill="#4C84F0" stroke="#07111B" stroke-width="2"/>${[[0, "0h"], [6, "6h"], [12, "12h"], [18, "18h"], [24, "24h"]].map(([t, s]) => `<text x="${X(t)}" y="${h - 4}" text-anchor="${t === 24 ? "end" : t ? "middle" : "start"}">${s}</text>`).join("")}</svg>`;
+}
+// Chang'e-2 minus the archive's thermal model: 16th, 50th and 84th percentile over the Moon for each two-hour bin (pipeline/build.py change)
+const USUAL = [[-33.2,-27.1,-15.3],[-36.2,-29.8,-17.5],[-41.2,-34.1,-21.7],[-38.1,-31.5,-18.1],[-20.4,-9.9,-3.2],[-2.7,2.9,9.3],[8.7,12.6,16.2],[10.4,13.3,16.6],[5.9,10.3,15.5],[-12,-8.5,-2],[-21.7,-15.9,-7.1],[-27.7,-21.7,-11]];
+const sgn = x => `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(0)}`, chip = (ok, t) => `<span class="chip ${ok ? "ok" : "no"}">${ok ? "✓" : "≠"} ${t}</span>`;
+function compare(p) {
+  const T = '<span class="tag m">measured</span>', f = x => x.toFixed(1); let fe = "", th = "";
+  if (p.lp && p.jp !== null) { const d = p.jp - p.lp[4], ok = Math.abs(d) <= 2 * p.lp[5]; fe = `<h4>Iron ${chip(ok, ok ? "Agree" : "Differ")}</h4><dl><div><dt>NASA, Lunar Prospector</dt><dd>${f(p.lp[4])} ± ${f(p.lp[5])} wt% FeO</dd></div><div><dt>Japan, Kaguya</dt><dd>${f(p.jp)} wt% FeO</dd></div></dl><p>${ok ? "The difference is within twice NASA's stated uncertainty." : `Japan's value is ${f(Math.abs(d))} wt% ${d > 0 ? "higher" : "lower"}, more than twice NASA's stated uncertainty.`} NASA's covers about 150 km of ground and Japan's about 15 km, so some difference is expected near a boundary.</p>`; }
+  else fe = `<h4>Iron</h4><p>Japan's map stops at 50° north and south.</p>`;
+  const seen = p.diff.map((x, k) => x === null ? null : { x, k, out: x < USUAL[k][0] ? -1 : x > USUAL[k][2] ? 1 : 0 }).filter(Boolean);
+  if (seen.length) { const odd = seen.filter(s => s.out), ok = odd.length <= seen.length / 2, big = [...seen].sort((a, b) => Math.abs(b.x - USUAL[b.k][1]) - Math.abs(a.x - USUAL[a.k][1]))[0], day = seen.find(s => s.k === 6) || seen.find(s => s.k === 7) || seen.find(s => s.k === 5), night = seen.find(s => s.k === 0) || seen.find(s => s.k === 1) || seen.find(s => s.k === 11), hr = k => `${2 * k}:00 to ${2 * k + 2}:00`;
+    th = `<h4>Temperature ${chip(ok, ok ? "Usual pattern" : "Stands out")}</h4><p>China's Chang'e-2 reading minus a model built from NASA and Japanese data:</p><dl>${[["Midday", day], ["Night", night]].filter(q => q[1]).map(([t, s]) => `<div><dt>${t}, ${hr(s.k)}</dt><dd>${sgn(s.x)} K here; ${sgn(USUAL[s.k][1])} K is typical for the Moon</dd></div>`).join("")}</dl><p>${ok ? "This spot follows the Moon-wide pattern." : `This spot is outside the usual range in ${odd.length} of ${seen.length} time slots, most at ${hr(big.k)}.`} The model leaves out how soil absorbs radio waves, so a gap everywhere is expected. The archive links much of the local variation to titanium-rich minerals.</p>`; }
+  else th = `<h4>Temperature</h4><p>No Chang'e-2 comparison here. It covers 70° north to 70° south.</p>`;
+  return `<div class="blk cmp"><h3>NASA and other countries</h3>${fe}${th}</div>`;
 }
 const km = s => Math.acos(clamp(vec(S.lat, S.lon).dot(vec(s.lat, s.lon)), -1, 1)) * 1737.4;
 function landing(p) {
   const s = S.site, others = SITES.filter(x => x !== s && km(x) < 60).sort((a, b) => km(a) - km(b)), go = others.length ? `<p>${s ? "Also nearby" : "Landings nearby"}: ${others.map(x => { const d = km(x); return `<button class="lnk" data-site="${SITES.indexOf(x)}">${x.n}</button> (${d < 1 ? "under 1" : Math.round(d)} km)`; }).join(", ")}</p>` : "";
+  if (!s && S.place) { const q = S.place, d = document.createElement("span"); d.textContent = q.o.replace(/^"|"$/g, ""); return `<div class="blk"><h3>Named place</h3><p><b>${KINDS.find(k => k[0] === q.kind)?.[2] || SAY[q.kind]}, ${q.km < 10 ? q.km : Math.round(q.km)} km ${ROUND.has(q.kind) ? "across" : "long"}.</b></p><p>Name origin: ${d.innerHTML || "not recorded"}</p>${go}</div>`; }
   if (!s) return go && `<div class="blk"><h3>Moon landings</h3>${go}</div>`;
   const m = s.smp, src = m?.src || LAB, off = m && p.lp ? m.fe - p.lp[4] : 0;
   return `<div class="blk"><h3>${s.crew ? "Crewed landing" : "Robotic landing"} <span class="tag ${s.approx ? 'e">estimated position' : 'm">measured'}</span></h3><p><b>${day(s.date)}, ${NATION[s.by][0] === "India and Japan" ? s.note.split(".")[0] : NATION[s.by][0]}.</b> ${s.by === "OT" ? s.note.split(". ").slice(1).join(". ") : s.note}</p>${m ? `<dl><div><dt>Brought back</dt><dd>${m.m}. ${m.n}</dd></div><div><dt>Iron in the soil, lab</dt><dd><b>${m.fe.toFixed(1)} wt% FeO</b>${m.range ? ` at the lander; ${m.range}` : ""}. <a href="${src[1]}">${src[0]}</a></dd></div>${p.lp ? `<div><dt>Iron from orbit</dt><dd>${p.lp[4].toFixed(1)} ± ${p.lp[5].toFixed(1)} wt%${Math.abs(off) > 2 * p.lp[5] ? ", which does not match the lab value within its uncertainty. The orbital value averages about 150 km of ground" : ""}</dd></div>` : ""}</dl>` : ""}${go}</div>`;
@@ -194,15 +224,16 @@ function landing(p) {
 let P;
 function panel() {
   if (!G.ready) return; P = spot(); const p = P, m = p.mat, n = near(S.lat, S.lon), f = x => x.toFixed(1), has = p.tn && p.tx;
-  $("where").textContent = S.site ? S.site.n : n ? n[0] : S.lon > -90 && S.lon < 90 ? "Near side" : "Far side"; $("iLat").value = S.lat.toFixed(2); $("iLon").value = S.lon.toFixed(2);
+  $("where").textContent = S.site ? S.site.n : S.place ? called(S.place) : n ? called(n) : S.lon > -90 && S.lon < 90 ? "Near side" : "Far side"; $("iLat").value = S.lat.toFixed(2); $("iLon").value = S.lon.toFixed(2);
   const T = { m: '<span class="tag m">measured</span>', o: '<span class="tag o">modeled</span>', e: '<span class="tag e">estimated</span>' };
-  $("pickSite").value = S.site ? SITES.indexOf(S.site) : "";
+  syncPick();
   $("body").innerHTML = `${landing(p)}
 <div class="blk"><h3>Ground ${T.m}</h3><div class="nums"><div><b>${p.z < 0 ? "−" : "+"}${Math.abs(p.z).toLocaleString("en-US")} m</b>height</div><div><b>${f(p.sl)}°</b>slope across 4 km</div><div><b style="font-size:17px">${coord(S.lat, "N", "S")}<br>${coord(S.lon, "E", "W")}</b></div></div></div>
 <div class="blk"><h3>Temperature ${T.m}</h3><div class="nums"><div><b>${has ? show(p.tx) : "–"}</b>${has ? C(p.tx) + " °C, hottest" : "no data"}</div><div><b>${has ? show(p.tn) : "–"}</b>${has ? C(p.tn) + " °C, coldest" : "no data"}</div><div><b id="tnow"></b><span id="tnowc"></span></div></div>
-<div class="chart">${chart(p)}</div>${p.gaps ? `<p>${p.gaps} of 24 hourly averages are missing here, so the true extremes may be wider.</p>` : ""}</div>
+<div class="chart">${chart(p)}</div><div class="keys"><span><i style="background:#4C84F0"></i>Surface, NASA</span>${p.cn.some(x => x !== null) ? '<span><i style="background:#C08A1A"></i>Below the surface, China</span>' : ""}</div>${p.gaps ? `<p>${p.gaps} of 24 hourly averages are missing here, so the true extremes may be wider.</p>` : ""}</div>
 <div class="blk"><h3>Sunlight ${T.o}</h3><div class="nums"><div><b id="sun"></b>W/m² on level ground now</div><div><b id="elev"></b>Sun height now</div><div><b>${Math.round(p.noon)}</b>W/m² at noon</div></div></div>
 <div class="blk"><h3>Surface material ${T.e}</h3>${m ? `<p><b>${m.kind}.</b></p><p>Confidence: <b>${m.sure}.</b> ${m.why}</p><dl><div><dt>Iron (FeO) ${T.m}</dt><dd>${f(m.fe)} ± ${f(m.feS)} wt%; finer map: ${f(p.hd)}</dd></div><div><dt>Titanium (TiO₂) ${T.m}</dt><dd>${f(m.ti)} ± ${f(m.tiS)} wt%</dd></div></dl>` : "<p>No composition data here.</p>"}</div>
+${compare(p)}
 <div class="blk"><h3>Recreate it in a chamber</h3><dl>
 <div><dt>Temperature range ${T.m}</dt><dd>${has ? `${Math.floor(p.tn)} to ${Math.ceil(p.tx)} K (${C(p.tn)} to ${C(p.tx)} °C)` : "No data"}</dd></div>
 <div><dt>Fastest change ${T.m}</dt><dd>${p.gaps > 12 ? "Too little data" : `At least ${Math.abs(p.ramp).toFixed(1)} K per Earth hour, ${p.ramp < 0 ? "cooling" : "warming"}, averaged over 30 hours`}</dd></div>
@@ -212,7 +243,7 @@ ${m ? `<div><dt>Closest simulant ${T.e}</dt><dd><b>${m.sim.n}</b>, a ${m.sim.kin
 <div><dt>Simulant mismatch</dt><dd>FeO ${f(m.sim.feo)} against ${f(m.fe)} here; TiO₂ ${f(m.sim.ti)} against ${f(m.ti)}; Al₂O₃ ${f(m.sim.al)} against ${f(m.al)} wt%</dd></div>` : ""}</dl>
 ${m ? `<p>Matched on chemistry only, among four common simulants. Grain size, glass and strength are not compared. Simulant data: ${m.sim.src}.</p>` : ""}
 <div class="lim"><label>Your chamber, coldest (K)<input id="cLo" type="number" min="3" max="1000" value="${S.lim.lo}"></label><label>Your chamber, hottest (K)<input id="cHi" type="number" min="3" max="1000" value="${S.lim.hi}"></label></div><div class="verdict" id="ver" role="status">${verdict(p)}</div></div>
-<div class="blk"><h3>NASA and Chinese data</h3><p>Not compared yet. This version holds NASA data only. Chang'e-1 and 2 microwave temperatures come next.</p></div>`;
+`;
   $("body").querySelectorAll("[data-site]").forEach(b => b.onclick = () => goSite(SITES[b.dataset.site]));
   for (const [i, k] of [["cLo", "lo"], ["cHi", "hi"]]) $(i).oninput = e => { S.lim[k] = e.target.value === "" ? NaN : +e.target.value; $("ver").textContent = verdict(P); try { localStorage.moonLim = JSON.stringify(S.lim); } catch {} };
   now();
@@ -224,27 +255,38 @@ function now() {
   const v = $("tc").viewBox.baseVal, x = 30 + h / 24 * (v.width - 34); $("tl").setAttribute("x1", x); $("tl").setAttribute("x2", x); $("td").setAttribute("visibility", k === null ? "hidden" : "visible"); if (k !== null) { $("td").setAttribute("cx", x); $("td").setAttribute("cy", 6 + (1 - k / 400) * 96); }
 }
 function goSite(s, fly = true) { if (!S.on.sites) toggle("tSites", "sites"); select(s.lat, s.lon, fly, s); }
-function select(lat, lon, fly, site = null) { S.site = site; S.lat = clamp(lat, -90, 90); S.lon = wrap(lon); if (fly) look(S.lat, S.lon); $("side").querySelector(".sbody").scrollTop = 0; panel(); draw(); }
-function setHour(h) { S.sub = wrap(S.lon - (h - 12) * 15); if (S.layer === "temp") paint(); now(); draw(); }
+function goPlace(p) { select(p.lat, p.lon, false, null, p); const room = $("gl").clientHeight / 2 / Math.tan(19 * RAD); look(p.lat, p.lon, clamp(Math.hypot(1, p.km / 1737.4 * room / 150), 1.3, FIT)); }
+function select(lat, lon, fly, site = null, place = null) { S.site = site; S.place = place; S.lat = clamp(lat, -90, 90); S.lon = wrap(lon); if (fly) look(S.lat, S.lon); $("side").querySelector(".sbody").scrollTop = 0; panel(); draw(); }
+function setHour(h) { S.sub = wrap(S.lon - (h - 12) * 15); if (timed()) paint(); now(); draw(); }
 const still = matchMedia("(prefers-reduced-motion:reduce)"); let anim = 0;
-function look(lat, lon) { cancelAnimationFrame(anim); const a = { ...S.cam }, dl = wrap(lon - a.lon), t0 = performance.now(); lat = clamp(lat, -89, 89); if (still.matches) { S.cam.lat = lat; S.cam.lon = lon; return draw(); }
-  const go = t => { const f = clamp((t - t0) / 700, 0, 1), e = f * f * (3 - 2 * f); S.cam.lat = a.lat + (lat - a.lat) * e; S.cam.lon = wrap(a.lon + dl * e); render(); if (f < 1) anim = requestAnimationFrame(go); }; anim = requestAnimationFrame(go); }
+function look(lat, lon, d = S.cam.d) { cancelAnimationFrame(anim); const a = { ...S.cam }, dl = wrap(lon - a.lon), t0 = performance.now(); lat = clamp(lat, -89, 89); if (still.matches) { S.cam.lat = lat; S.cam.lon = lon; S.cam.d = d; return draw(); }
+  const go = t => { const f = clamp((t - t0) / 700, 0, 1), e = f * f * (3 - 2 * f); S.cam.lat = a.lat + (lat - a.lat) * e; S.cam.lon = wrap(a.lon + dl * e); S.cam.d = a.d + (d - a.d) * e; render(); if (f < 1) anim = requestAnimationFrame(go); }; anim = requestAnimationFrame(go); }
 
 /* ---- input ---- */
 function pick(x, y) { const b = $("gl").getBoundingClientRect(), r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), cam); const p = r.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), 1), new THREE.Vector3()); return p && [Math.asin(clamp(p.y, -1, 1)) / RAD, Math.atan2(-p.z, p.x) / RAD]; }
-const ptr = new Map(); let moved = 0, pinch = 0; const gl = $("gl"), zoom = f => { S.cam.d = clamp(1 + (S.cam.d - 1) * f, 1.25, 6); draw(); };
+const ptr = new Map(); let FIT = 3.4, moved = 0, pinch = 0; const gl = $("gl"), zoom = f => { S.cam.d = clamp(1 + (S.cam.d - 1) * f, 1.15, 6); draw(); };
 gl.onpointerdown = e => { cancelAnimationFrame(anim); gl.setPointerCapture(e.pointerId); if (!ptr.size) moved = 0; ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; };
 gl.onpointermove = e => { const o = ptr.get(e.pointerId); if (!o) { const q = R && pick(e.clientX, e.clientY); $("telem").textContent = q ? `${coord(q[0], "N", "S")}  ${coord(q[1], "E", "W")}` : ""; const b = gl.getBoundingClientRect(), s = siteAt(e.clientX - b.left, e.clientY - b.top); if (s !== S.hover) { S.hover = s; gl.style.cursor = s ? "pointer" : ""; draw(); } return; } const dx = e.clientX - o[0], dy = e.clientY - o[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; } const k = (S.cam.d - 1) * 40 / gl.clientHeight; S.cam.lon = wrap(S.cam.lon - dx * k / Math.max(.25, Math.cos(S.cam.lat * RAD))); S.cam.lat = clamp(S.cam.lat + dy * k, -89, 89); draw(); };
 gl.onpointerup = e => { const one = ptr.size === 1; ptr.delete(e.pointerId); if (one && moved < 6 && G.ready) { const q = pick(e.clientX, e.clientY); const b = gl.getBoundingClientRect(), s = siteAt(e.clientX - b.left, e.clientY - b.top); if (s) goSite(s, false); else if (q) select(...q); } }; gl.onpointercancel = e => ptr.delete(e.pointerId);
 gl.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -100, 100) * .0015)); }, { passive: false });
 gl.onkeydown = e => { const k = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [5, 0], ArrowDown: [-5, 0] }[e.key]; if (k) { S.cam.lat = clamp(S.cam.lat + k[0], -89, 89); S.cam.lon = wrap(S.cam.lon + k[1]); draw(); } else if (e.key === "+" || e.key === "=") zoom(.85); else if (e.key === "-") zoom(1.18); else if (e.key === "Enter" && G.ready) select(S.cam.lat, S.cam.lon); else return; e.preventDefault(); };
-document.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => setLayer(b.dataset.layer)); document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => look(...b.dataset.go.split(",").map(Number)));
+document.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => setLayer(b.dataset.layer)); document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => look(...b.dataset.go.split(",").map(Number), FIT));
 function toggle(i, k) { S.on[k] = !S.on[k]; $(i).setAttribute("aria-pressed", S.on[k]); if (k === "sites") $("siteKey").hidden = !S.on[k]; draw(); }
 for (const [i, k] of [["tSites", "sites"], ["tPhoto", "photo"], ["tSun", "sun"], ["tRelief", "relief"], ["tNames", "names"]]) $(i).onclick = () => toggle(i, k);
 for (const k in NATION) { const d = document.createElement("span"), i = document.createElement("i"); i.style.background = NATION[k][1]; d.append(i, NATION[k][0]); $("nations").append(d); }
-for (const [t, c] of [["Crewed", 1], ["Robotic", 0]]) { const g = document.createElement("optgroup"); g.label = t; SITES.forEach((s, i) => { if (s.crew === c) g.append(new Option(`${s.n}, ${s.date.slice(0, 4)}`, i)); }); $("pickSite").append(g); }
-$("pickSite").onchange = e => { if (e.target.value !== "" && G.ready) goSite(SITES[e.target.value]); };
+for (const [k, t] of [["landing", "Moon landings"], ...KINDS]) $("pickKind").append(new Option(t, k));
+function fill(k) {
+  const el = $("pickName"); if (el.dataset.k === k) return; el.dataset.k = k; $("pickKind").value = k;
+  const g = (label, list) => { const o = document.createElement("optgroup"); o.label = label; o.append(...list); return o; }, kids = [new Option("Choose one…", "")];
+  if (k === "landing") for (const [t, c] of [["Crewed", 1], ["Robotic", 0]]) kids.push(g(t, SITES.flatMap((s, i) => s.crew === c ? [new Option(`${s.n}, ${s.date.slice(0, 4)}`, i)] : [])));
+  else { const list = PLACES.map((p, i) => [p, i]).filter(([p]) => kindOf(p) === k).sort((a, b) => a[0].n.localeCompare(b[0].n)), opt = ([p, i]) => new Option(`${called(p)}, ${Math.round(p.km) || 1} km`, i);
+    if (k !== "crater") kids.push(...list.map(opt)); else { const by = new Map(); for (const x of list) { const c = x[0].n.normalize("NFD")[0].toUpperCase(); by.has(c) ? by.get(c).push(x) : by.set(c, [x]); } for (const [c, l] of by) kids.push(g(c, l.map(opt))); } }
+  el.replaceChildren(...kids);
+}
+function syncPick() { if (S.site) { fill("landing"); $("pickName").value = SITES.indexOf(S.site); } else if (S.place) { fill(kindOf(S.place)); $("pickName").value = PLACES.indexOf(S.place); } else $("pickName").value = ""; }
+$("pickKind").onchange = e => fill(e.target.value);
+$("pickName").onchange = e => { const v = e.target.value; if (v === "" || !G.ready) return; $("pickName").dataset.k === "landing" ? goSite(SITES[v]) : goPlace(PLACES[v]); };
 $("goto").onsubmit = e => { e.preventDefault(); const [a, b] = ["iLat", "iLon"].map(i => { const t = $(i).value.trim().toUpperCase().replace("−", "-"), n = parseFloat(t); return /[SW]\s*$/.test(t) ? -Math.abs(n) : n; }), bad = !(Math.abs(a) <= 90 && b >= -180 && b <= 360); $("gerr").hidden = !bad; $("gerr").textContent = "Use a latitude from −90 to 90 and a longitude from −180 to 360."; if (!bad && G.ready) select(a, b, true); };
 $("hour").oninput = e => setHour(+e.target.value);
 let timer = 0; $("play").onclick = () => { if (timer) { clearInterval(timer); timer = 0; } else timer = setInterval(() => setHour(mod(hourAt(S.lon) + .25, 24)), 120); $("play").textContent = timer ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", !!timer); };
@@ -253,10 +295,11 @@ new ResizeObserver(() => { draw(); }).observe($("stage"));
 /* ---- start ---- */
 (async () => {
   try { initGL(); } catch (e) { $("load").textContent = "This browser can't show 3D graphics. Turn on WebGL or try another browser."; return; }
-  { const c = $("gl"), w = c.clientWidth, h = c.clientHeight, room = (innerWidth > 960 ? Math.min(h, w - 236) : Math.min(w, h)) * .46; S.cam.d = clamp(Math.hypot(1, h / 2 / Math.tan(19 * RAD) / room), 2.5, 6); } // whole Moon in view
+  { const c = $("gl"), w = c.clientWidth, h = c.clientHeight, room = (innerWidth > 960 ? Math.min(h, w - PANEL) : Math.min(w, h)) * .46; FIT = S.cam.d = clamp(Math.hypot(1, h / 2 / Math.tan(19 * RAD) / room), 2.5, 6); } // whole Moon in view
   let done = 0; const jobs = [["tC", "color.jpg"], ["tR", "relief.jpg"]].map(([u, f]) => tex("data/" + f).then(t => { mat.uniforms[u].value = t; draw(); }));
-  for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp"]) jobs.push(grid(`data/${k}.png`).then(g => { G[k] = g; }));
+  for (const k of ["height", "slope", "tmin", "tmax", "feo", "temp", "ce2", ["ce2d", "ce2_diff"], ["feoJ", "feo_jp"]].map(k => [k].flat())) jobs.push(grid(`data/${k.at(-1)}.png`).then(g => { G[k[0]] = g; }));
   jobs.push(fetch("data/lp2deg.csv").then(r => { if (!r.ok) throw Error("lp2deg"); return r.text(); }).then(t => { G.lp = t.trim().split(/\r?\n/).slice(1).map(r => r.split(",").map(Number)); }));
+  jobs.push(fetch("data/places.csv").then(r => { if (!r.ok) throw Error("places"); return r.text(); }).then(t => { PLACES = csv(t).slice(1).map(([kind, n, lat, lon, km, o]) => ({ kind, n, lat: +lat, lon: +lon, km: +km, o, v: vec(+lat, +lon) })); draw(); }));
   jobs.forEach(j => j.then(() => { $("load").textContent = `Loading the Moon: ${++done} of ${jobs.length} files`; }, () => {}));
   try { await Promise.all(jobs); } catch (e) { $("load").textContent = `A data file didn't load (${e.message}). Reload the page to try again.`; return; }
   G.ready = true; $("load").hidden = true; panel(); paint(); draw();

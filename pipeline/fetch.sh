@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the NASA source files for the first version into raw/ (about 2.8 GB, mostly Diviner text tables).
+# Download the source files (all on US sites) into raw/ (about 6.5 GB, mostly Diviner tables and Chang'e-2 maps).
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p raw/diviner; cd raw
 get(){ [ -s "$2" ] || curl -fL --retry 3 -sS -o "$2.part" "$1" && { [ ! -e "$2.part" ] || mv "$2.part" "$2"; }; }
@@ -13,3 +13,8 @@ get $GEO/missions/lunarp/reduced/ironhd.txt ironhd.txt
 for e in lbl tab; do get $GEO/lunar/lp-l-grs-5-elem-abundance-v1/lp_9001/data/lpgrs_high1_elem_abundance_2deg.$e lpgrs_2deg.$e; done
 for e in lbl img; do get https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/LDEM_16.${e^^} ldem_16.$e; done
 get $SVS/lroc_color_16bit_srgb_4k.tif lroc_color_16bit_srgb_4k.tif
+mkdir -p change; for k in temp datminus; do
+  get $GEO/Lunar/urn-nasa-pds-chang_e_microwave_processed/data/maps/ce2_t4_${k}_32ppd.fits change/ce2_t4_${k}_32ppd.fits
+done
+get https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MOON_nomenclature_center_pts.zip names.zip
+[ -s kaguya_feo.npy ] || python3 ../pipeline/kaguya_feo.py

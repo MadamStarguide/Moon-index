@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Moon Index</title>
-<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature and iron map layers from NASA data and every Moon landing marked. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
+<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature and iron map layers from NASA, Chinese and Japanese data, every Moon landing marked, and a menu of named craters, ridges and seas. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="wrap">
 <header>
-  <div class="eyebrow">Gemini Kinetics · first version · NASA data</div>
+  <div class="eyebrow">Gemini Kinetics · NASA, Chinese and Japanese data</div>
   <h1>Moon Index</h1>
   <p class="lede">What is it like at any spot on the Moon, and how would you recreate it in a test chamber? Click the globe or a landing site to find out.</p>
 </header>
@@ -23,20 +23,24 @@
     <div class="left hud panel" id="panel">
       <div class="grp" role="group" aria-label="Data layers"><div class="h">Color the Moon by</div>
         <button class="tog" data-layer="height" aria-pressed="false">Height <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="temp" aria-pressed="false">Temperature <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="iron" aria-pressed="false">Iron <span class="tag m">measured</span></button>
+        <button class="tog" data-layer="temp" aria-pressed="false">Temperature, NASA <span class="tag m">measured</span></button>
+        <button class="tog" data-layer="temp_cn" aria-pressed="false">Temperature, China <span class="tag m">measured</span></button>
+        <button class="tog" data-layer="iron" aria-pressed="false">Iron, NASA <span class="tag m">measured</span></button>
+        <button class="tog" data-layer="iron_jp" aria-pressed="false">Iron, Japan <span class="tag o">modeled</span></button>
         <div id="key" hidden><canvas id="bar" width="180" height="8"></canvas><div class="lbl" id="ticks"></div><p id="keynote"></p></div>
       </div>
-      <div class="grp" role="group" aria-label="Moon landings"><div class="h">Places</div>
+      <div class="grp" role="group" aria-label="Places"><div class="h">Places</div>
         <button class="tog" id="tSites" aria-pressed="true">Moon landings</button>
-        <div id="siteKey"><div id="nations"></div><p>Diamonds had a crew. Dots were robots. A dashed dot is an uncertain position.</p>
-        <select id="pickSite" aria-label="Go to a landing"><option value="">Go to a landing…</option></select></div>
+        <button class="tog" id="tNames" aria-pressed="true">Crater and ridge names</button>
+        <label for="pickKind">Go to</label>
+        <select id="pickKind" aria-label="Kind of place"></select>
+        <select id="pickName" aria-label="Place to go to"></select>
+        <div id="siteKey"><div id="nations"></div><p>Diamonds had a crew. Dots were robots. A dashed dot is an uncertain position.</p></div>
       </div>
       <div class="grp" role="group" aria-label="View"><div class="h">View</div>
         <button class="tog" id="tPhoto" aria-pressed="true">Photo <span class="tag m">measured</span></button>
         <button class="tog" id="tSun" aria-pressed="false">Sunlight <span class="tag o">modeled</span></button>
         <button class="tog" id="tRelief" aria-pressed="true">Relief shading</button>
-        <button class="tog" id="tNames" aria-pressed="true">Place names</button>
       </div>
       <div class="grp views" role="group" aria-label="Turn to"><button data-go="0,0">Near side</button><button data-go="0,180">Far side</button><button data-go="88,0">North</button><button data-go="-88,0">South</button></div>
     </div>
@@ -59,8 +63,8 @@
 <section>
   <h2>How sure is each number?</h2>
   <div class="trio">
-    <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, iron and titanium.</p></div>
-    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator.</p></div>
+    <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, and NASA's iron and titanium.</p></div>
+    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Japan's iron map, worked out from the color of the surface.</p></div>
     <div><span class="tag e">estimated</span><p>Our judgment from the measurements. Ground type and closest simulant. Check these against samples before you rely on them.</p></div>
   </div>
 </section>
@@ -68,14 +72,14 @@
 <section>
   <h2>Sources and terms</h2>
   <div class="scroll"><table id="src"><thead><tr><th>Layer</th><th>Source</th><th>Detail used here</th><th>Terms</th></tr></thead><tbody></tbody></table></div>
-  <p class="cav">NASA and the instrument teams supplied the data. They have not reviewed or endorsed this page.</p>
+  <p class="cav">NASA, JAXA, CNSA, USGS and the instrument teams supplied the data. They have not reviewed or endorsed this page.</p>
   <h3>Limits to know about</h3>
   <ul class="cav">
     <li>Height is averaged over about 4 km and slope is measured across about 4 km. A lander-sized patch can be much steeper or rougher.</li>
     <li>Temperatures are averages over cells about 15 km wide at the equator, from 2009 to 2015. Shadows, boulders and small craters inside a cell can be far hotter or colder. Near the poles, seasons are mixed together.</li>
     <li>Iron and titanium values with an uncertainty describe an area about 150 km across. The iron map is finer but still blurs sharp boundaries.</li>
     <li>Ground type uses our own cut-offs on iron: under 8 wt% FeO is highlands, 8 to 13 is mixed, above 13 is mare.</li>
-    <li>NASA and Chinese data are not compared yet. Chang'e microwave data is the next step.</li>
+    <li>China's Chang'e-2 temperatures come from below the surface and NASA's from the surface itself, so the two are not meant to match. Compare each with the usual gap instead.</li>
   </ul>
 </section>
 </div>

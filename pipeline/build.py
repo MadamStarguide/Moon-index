@@ -8,6 +8,10 @@ All grids are simple cylindrical, north up, first column at 180 W, east positive
   tmin/tmax   16-bit, 2 px/deg   lowest and highest quarter-hour mean; value / 10 = K, 0 = no data
   feo.png     16-bit, 2 px/deg   value / 100 = FeO wt%
   lp2deg.csv  Lunar Prospector archived abundances with 1-sigma, wt%
+  feo_jp.png  16-bit, 2 px/deg   Kaguya FeO, value / 100 = wt%, 0 = no data (beyond 50 N/S)
+  ce2.png     16-bit, 2 px/deg   Chang'e-2 37 GHz, 12 two-hour maps stacked; value / 10 = K, 0 = no data
+  ce2_diff.png 8-bit, 1 px/deg   Chang'e-2 minus the archive's thermal model, 12 maps; value / 2 - 60 = K, 0 = no data
+  places.csv                     IAU names: kind, name, lat, lon, km, origin
   color.jpg   4096 wide          LROC natural-colour mosaic
 """
 import csv, json, sys
@@ -105,8 +109,84 @@ def iron():
     return dict(feo_hd=[float(g.min()), float(g.max())], lp_rows=len(t), lp_feo=[float(t[:, 12].min()), float(t[:, 12].max())])
 
 
+def change():
+    """Chang'e-2 microwave maps (PDS4 FITS, scaled big-endian int16), averaged to half and one degree."""
+    def load(kind, step, ny, res):
+        f = RAW / "change" / f"ce2_t4_{kind}_32ppd.fits"
+        size = f.stat().st_size
+        ax = 5760 + 12 * step * (2 if kind == "temp" else 1)  # LATITUDE follows the last map
+        lat = np.fromfile(f, ">f4", ny, offset=ax)
+        lon = np.fromfile(f, ">f4", 11520, offset=ax + (ny * 4 + 2879) // 2880 * 2880 + 2880)
+        assert abs(lat[0] + lat[-1]) < .1 and lon[0] == -180 and size > ax, (lat[[0, -1]], lon[0])
+        h, w = 180 * res, 360 * res
+        i = np.clip(((90 - lat) * res).astype(int), 0, h - 1)
+        j = np.clip(((lon + 180) * res).astype(int), 0, w - 1)
+        cell = i[:, None] * w + j[None]
+        out = np.full((12, h, w), np.nan)
+        for k in range(12):
+            with open(f, "rb") as b:
+                b.seek(5760 + k * step - 2880)
+                head = b.read(2880).decode("latin1")
+            cards = {head[c:c + 8].strip(): head[c + 10:c + 80].split("/")[0].strip(" '") for c in range(0, 2880, 80)}
+            assert cards["EXTNAME"].endswith(f"_{2 * k}_{2 * k + 2}"), cards["EXTNAME"]
+            a = np.fromfile(f, ">i2", ny * 11520, offset=5760 + k * step).reshape(ny, 11520)
+            ok = a != -32768
+            v = a[ok] * float(cards["BSCALE"]) + float(cards["BZERO"])
+            n = np.bincount(cell[ok], minlength=h * w)
+            t = np.bincount(cell[ok], v, h * w)
+            out[k] = np.where(n > 0, t / np.maximum(n, 1), np.nan).reshape(h, w)
+        return out
+    t = load("temp", 110617920, 4801, 2)
+    save16("ce2.png", np.where(np.isfinite(t), np.rint(np.nan_to_num(t) * 2) * 5, 0).reshape(-1, 720))
+    d = load("datminus", 103222080, 4480, 1)
+    e = np.where(np.isfinite(d), np.clip(np.rint((np.nan_to_num(d) + 60) * 2), 1, 255), 0)
+    Image.fromarray(e.astype(np.uint8).reshape(-1, 360)).save(OUT / "ce2_diff.png")
+    pct = [[round(float(x), 1) for x in np.nanpercentile(m, [16, 50, 84])] for m in d]
+    return dict(k=[float(np.nanmin(t)), float(np.nanmax(t))], filled=float(np.isfinite(t).mean()), diff_16_50_84=pct)
+
+
+def kaguya():
+    """Repair faulty camera strips: cells well above both side neighbours, in a run of at least two rows."""
+    g = np.load(RAW / "kaguya_feo.npy")
+    left, right = np.roll(g, 1, 1), np.roll(g, -1, 1)
+    hot = (g - left > 1.8) & (g - right > 1.8)
+    up, down = np.vstack([hot[:1] * False, hot[:-1]]), np.vstack([hot[1:], hot[:1] * False])
+    bad = hot & (up | down)
+    g = np.where(bad, (left + right) / 2, g)
+    full = np.zeros((360, 720)); full[80:280] = g * 100
+    save16("feo_jp.png", full)
+    return dict(repaired=int(bad.sum()), share=float(bad.mean()), wt=[float(g.min()), float(g.max())])
+
+
+KINDS = {"Crater, craters": "crater", "Astronaut-named features": "crater", "Dorsum, dorsa": "ridge", "Mons, montes": "mountain", "Vallis, valles": "valley",
+         "Rima, rimae": "rille", "Rupes, rupēs": "cliff", "Promontorium, promontoria": "headland", "Catena, catenae": "chain", "Mare, maria": "sea", "Oceanus, oceani": "sea",
+         "Lacus, lacūs": "lake", "Sinus, sinūs": "bay", "Palus, paludes": "marsh", "Planitia, planitiae": "plain"}
+
+
+def places():
+    import struct, zipfile
+    b = zipfile.ZipFile(RAW / "names.zip").read("MOON_nomenclature_center_pts.dbf")
+    n, head, size = struct.unpack("<IHH", b[4:12])
+    cols, p = [], 32
+    while b[p] != 13:
+        cols.append((b[p:p + 11].split(b"\0")[0].decode(), b[p + 16])); p += 32
+    rows = []
+    for i in range(n):
+        q, d = head + i * size + 1, {}
+        for name, width in cols:
+            d[name] = b[q:q + width].decode("utf8", "replace").strip(); q += width
+        if d["type"] in KINDS and d["approval"] == "Adopted by IAU":
+            lon = (float(d["center_lon"]) + 180) % 360 - 180
+            rows.append([KINDS[d["type"]], d["name"], round(float(d["center_lat"]), 2), round(lon, 2), round(float(d["diameter"]), 1), d["origin"]])
+    rows.sort(key=lambda r: -r[4])
+    with open(OUT / "places.csv", "w", newline="", encoding="utf8") as f:
+        csv.writer(f).writerows([["kind", "name", "lat", "lon", "km", "origin"], *rows])
+    from collections import Counter
+    return dict(total=len(rows), **Counter(r[0] for r in rows))
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = dict(terrain=terrain, photo=photo, diviner=diviner, iron=iron)
+    steps = dict(terrain=terrain, photo=photo, diviner=diviner, iron=iron, change=change, kaguya=kaguya, places=places)
     for s in sys.argv[1:] or steps:
         print(s, json.dumps(steps[s]()), flush=True)
