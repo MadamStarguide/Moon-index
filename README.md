@@ -16,6 +16,7 @@ One interactive page showing the whole Moon in 3D. Turn data layers on and off, 
 - `pipeline/travel.py` makes the astronaut and rover paths from files in `raw/travel`. It needs `pyshp` and `opencv-python-headless`.
 - `site/data/missions.json` holds the Apollo briefings, written by hand with a source for each highlight.
 - `pipeline/more.py` makes the polar sunlight, boulder, geologic, gravity, crust, moonquake and radar maps and the radiation chart. It downloads about 2 GB into `raw/more` and needs `rasterio`, `openpyxl` and `py7zr`. Run it before `world.py`, which uses India's element maps from it.
+- `pipeline/korea.py` makes the 6 km ShadowCam close-up of Cabeus B, read over HTTP from NASA's PDS archive.
 - `pipeline/india.py` makes the Chandrayaan-3 close-up and the rover photos. The Indian files go to `site/data/ask-first/`.
 - `pipeline/world.py` makes the maps from other countries' orbiters: minerals, water, magnetic field, rock chemistry, element ranks and temperature below the surface. It downloads about 9 GB into `raw/world` and also needs `rasterio` and `openpyxl`. The rock chemistry step reads Zenodo slowly on purpose and takes about 20 minutes.
 - `site/data/ask-first/` holds data whose owners have not agreed to sharing. Git ignores it.

@@ -15,6 +15,11 @@
 | Place names | [IAU / USGS Gazetteer](https://planetarynames.wr.usgs.gov/) | 24 MB | Public domain. Credit IAU and USGS | In use |
 | Landing sites | [NASA NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html) | Small table | US government work; credit NASA | In use |
 
+## Close-up from South Korea's camera
+
+- **ShadowCam** is NASA's camera on South Korea's Danuri orbiter. The mosaic is in NASA's PDS archive, so it is public domain. Its readme asks for Collins et al. 2026 to be cited. We copied only a 6 km piece, built by `pipeline/korea.py`, and did not copy the 321 MB file.
+- **KARI's own files** (Danuri's LUTI photos, KGRS gamma-ray maps and KMAG magnetic readings) are on KARI's Planetary Data System. Its copyright notice says "All rights reserved" and forbids unauthorized copying. Madam's approval covers private copies only. Before going public, ask KARI (042-860-2114 or kpds@kari.re.kr).
+
 ## Ground, light, gravity, quakes, radar and radiation
 
 | Layer or block | Source | Terms | Label |
@@ -76,6 +81,7 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 | China | Radiation on the surface | [Zhang et al. 2020](https://doi.org/10.1126/sciadv.aaz1334), Chang'e 4 | CC BY-NC 4.0; numbers only | In use |
 | China | Titanium layer and five oxides | Zhang et al. 2023, Zenodo [TiO₂](https://zenodo.org/records/7264329), [FeO](https://zenodo.org/records/7263426), [Al₂O₃](https://zenodo.org/records/7263319), [MgO](https://zenodo.org/records/7263593), [CaO](https://zenodo.org/records/7263325), 49 GB each, sampled | CC BY 4.0, and credit ©JAXA/SELENE for the photos behind them | In use |
 | China | Temperature below the surface at four frequencies | Chang'e-2, [NASA PDS](https://pds-geosciences.wustl.edu/missions/chang'e/index.htm) | Public domain | In use |
+| South Korea (NASA camera) | Close-up of Cabeus B crater, 5 m per pixel. ShadowCam controlled mosaic cabeusb01, [NASA PDS archive](https://pds.shadowcam.im-ldi.com/derived/cmosaic/cabeusb01/). Collins et al. 2026, [Remote Sensing](https://doi.org/10.3390/rs18030525) | Public domain (NASA PDS). Cite the authors. Only the middle 6 km is copied, by `pipeline/korea.py` | In use |
 | South Korea | Danuri magnetic readings in five areas | Kim, Lee and von Frese, [Figshare 28031462](https://doi.org/10.6084/m9.figshare.28031462.v2) | **No license stated** | On the private page only. Not in this repository |
 | Europe | Links to SMART-1 photos of 17 places | [ESA Science Portal](https://sci.esa.int/web/smart-1) | ©ESA. We link and copy nothing | In use |
 
@@ -87,6 +93,7 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 | A. Roncoroni and co-authors | Permission to share Yutu-2's path, or leave out `site/data/ask-first/` | **Yes** |
 | ESA | SMART-1 data is [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/esdc/terms-and-conditions). If its photos are added, keep them in their own folder with that license, and take them out of anything sold | Only if added |
 | ISRO, and R. Sinha who shared the files | Permission to share the Chandrayaan-3 close-up and the rover photos, or leave out `site/data/ask-first/`. ISRO's [terms](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml) say its files may not be copied without permission. Madam approved a private copy on 26 December 2026 | **Yes** |
+| KARI | [Danuri photos and maps](https://www.kari.re.kr/kpds/) state all rights reserved. None are on the page yet. Madam approved private copies on 26 December 2026; permission is needed before any release | **Yes** |
 | KASI | [Danuri gamma-ray maps](https://pda.kasi.re.kr/kgrs.php?lang=en) say all rights reserved. None are used | Only if added |
 | Everyone else in the tables above | Keep the credits on the page | No permission needed |
 
