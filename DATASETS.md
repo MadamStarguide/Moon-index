@@ -15,6 +15,23 @@
 | Place names | [IAU / USGS Gazetteer](https://planetarynames.wr.usgs.gov/) | 24 MB | Public domain. Credit IAU and USGS | In use |
 | Landing sites | [NASA NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html) | Small table | US government work; credit NASA | In use |
 
+## Ground, light, gravity, quakes, radar and radiation
+
+| Layer or block | Source | Terms | Label |
+|---|---|---|---|
+| Polar sunlight and permanent shadow | [LOLA illumination maps](https://imbrium.mit.edu/EXTRAS/ILLUMINATION/), Mazarico et al. 2011 | Public domain (PDS) | Modeled |
+| Boulders and soil | LRO Diviner rock abundance and soil temperature, [Bandfield et al. 2011](https://doi.org/10.1029/2011JE003866) | Public domain (PDS) | Modeled |
+| Geologic map | [USGS Unified Geologic Map, 1:5M](https://astrogeology.usgs.gov/search/map/unified_geologic_map_of_the_moon_1_5m_2020), Fortezzo, Spudis and Harrel 2020 | CC0; cite the authors | Estimated |
+| Gravity | GRAIL GRGM1200A, [NASA PDS](https://pds-geosciences.wustl.edu/missions/grail/default.htm) | Public domain | Measured |
+| Crust thickness | [GRAIL Crustal Thickness Archive](https://zenodo.org/records/997347), Wieczorek et al. 2013 | BSD 3-Clause | Modeled |
+| Moonquakes | [Apollo Seismic Event Catalog](https://pds-geosciences.wustl.edu/missions/apollo/seismic_event_catalog.htm), Nakamura 1979 and 2005 | Public domain (PDS) | Modeled |
+| Radar | [Mini-RF global mosaic](https://pds-geosciences.wustl.edu/missions/lro/mrf.htm) | Public domain (PDS) | Measured |
+| Radiation in orbit | CRaTER spectra by M. Looper, [Zenodo 22883077](https://zenodo.org/records/22883077) | CC BY 4.0 | Measured |
+| Soil packing | [Apollo soil mechanics experiment S-200](https://ntrs.nasa.gov/citations/19740019219), Mitchell et al. 1974 | Public domain (NASA) | Estimated away from the sites |
+| Close-up around Chandrayaan-3 | LROC photo map NAC_DTM_VIKRAMSITE1 | Public domain (PDS) | Measured |
+
+`pipeline/more.py` builds all but the last two, and `pipeline/india.py` makes the close-up.
+
 ## Paths and tracks
 
 | Data | Where | Terms | Status |
@@ -50,7 +67,13 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 | Japan | 10 m photos near Apollo 11, 12, 14 and 15 | Kaguya Terrain Camera, [USGS](https://stac.astrogeology.usgs.gov/docs/data/moon/kaguyatc) | Same | In use |
 | Japan and US | Magnetic field layer | Tsunakawa et al. 2015 coefficients, [Zenodo 13352680](https://zenodo.org/records/13352680) | CC BY 4.0 | In use |
 | India | Water layer, near side | NASA's M3 on Chandrayaan-1, Li et al. 2023, [USGS PDS archive](https://astrogeology.usgs.gov/search/map/lunar_m3_water_map_pds4_archive), 34 GB, sampled | No access limits; cite the authors. Stated uncertainty 20% | In use |
-| India | Rank of aluminum | Chandrayaan-2 CLASS X-ray line ratios by R. Kumar, [Zenodo 16726151](https://zenodo.org/records/16726151) | CC0 | In use |
+| India | Rank of aluminum and magnesium | Chandrayaan-2 CLASS weight ratios by Paidi, Kanjilal and Maji, [Zenodo 25574239](https://zenodo.org/records/25574239) | MIT | In use |
+| India | Radar near Cabeus crater | Chandrayaan-2 DFSAR mosaics by S. Bhiravarasu, [Zenodo 15737532](https://zenodo.org/records/15737532) | CC BY 4.0 | In use |
+| India | Dates of solar storms | Chandrayaan-2 CLASS catalog, [Zenodo 20751435](https://zenodo.org/records/20751435) | CC BY 4.0 | In use |
+| India | Close-up of the Chandrayaan-3 site, 28 cm per pixel | Chandrayaan-2 OHRC clip shared by R. Sinha, [Figshare 24762141](https://doi.org/10.6084/m9.figshare.24762141). ©ISRO | **No license stated** | On the private page only. Not in this repository |
+| India | Seven Pragyan rover photos | Shared by R. Sinha, [Figshare 24762162](https://doi.org/10.6084/m9.figshare.24762162). ©ISRO | **No license stated** | On the private page only. Not in this repository |
+| India | Readings at the Chandrayaan-3 site | ISRO pages, [Mathew et al. 2025](https://doi.org/10.1038/s41598-025-91866-4), [Vadawale et al. 2024](https://doi.org/10.1038/s41586-024-07870-7) | Facts, cited | In use |
+| China | Radiation on the surface | [Zhang et al. 2020](https://doi.org/10.1126/sciadv.aaz1334), Chang'e 4 | CC BY-NC 4.0; numbers only | In use |
 | China | Titanium layer and five oxides | Zhang et al. 2023, Zenodo [TiO₂](https://zenodo.org/records/7264329), [FeO](https://zenodo.org/records/7263426), [Al₂O₃](https://zenodo.org/records/7263319), [MgO](https://zenodo.org/records/7263593), [CaO](https://zenodo.org/records/7263325), 49 GB each, sampled | CC BY 4.0, and credit ©JAXA/SELENE for the photos behind them | In use |
 | China | Temperature below the surface at four frequencies | Chang'e-2, [NASA PDS](https://pds-geosciences.wustl.edu/missions/chang'e/index.htm) | Public domain | In use |
 | South Korea | Danuri magnetic readings in five areas | Kim, Lee and von Frese, [Figshare 28031462](https://doi.org/10.6084/m9.figshare.28031462.v2) | **No license stated** | On the private page only. Not in this repository |
@@ -63,18 +86,27 @@ Madam confirmed on 25 December 2026 that this is a non-commercial, open-source p
 | H. Kim, M. Lee and R. R. B. von Frese | Permission to share the Danuri readings, or leave out `site/data/ask-first/` | **Yes** |
 | A. Roncoroni and co-authors | Permission to share Yutu-2's path, or leave out `site/data/ask-first/` | **Yes** |
 | ESA | SMART-1 data is [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/esdc/terms-and-conditions). If its photos are added, keep them in their own folder with that license, and take them out of anything sold | Only if added |
-| ISRO | [Chandrayaan-2 and 3 files](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml) may not be copied without permission. None are used | Only if added |
+| ISRO, and R. Sinha who shared the files | Permission to share the Chandrayaan-3 close-up and the rover photos, or leave out `site/data/ask-first/`. ISRO's [terms](https://pradan.issdc.gov.in/ch2/disclaimer.xhtml) say its files may not be copied without permission. Madam approved a private copy on 26 December 2026 | **Yes** |
 | KASI | [Danuri gamma-ray maps](https://pda.kasi.re.kr/kgrs.php?lang=en) say all rights reserved. None are used | Only if added |
 | Everyone else in the tables above | Keep the credits on the page | No permission needed |
 
 ## Checks on the other countries' maps
 
-- **Element ranks.** Japan's counts and India's ratios are not amounts. We smooth each map over about 250 km and compare its order across the Moon with NASA's Lunar Prospector. Correlations: Japan's thorium 0.88, aluminum 0.61 and magnesium 0.54; India's aluminum 0.61. Left out because they do not follow NASA's order: calcium, titanium, and India's magnesium (0.34).
+- **Element ranks.** Japan's counts and India's ratios are not amounts. We smooth each map over about 250 km and compare its order across the Moon with NASA's Lunar Prospector. Correlations: Japan's thorium 0.88, aluminum 0.61 and magnesium 0.54; India's magnesium 0.83 and aluminum 0.69. Left out because they do not follow NASA's order: Japan's calcium and titanium.
 - **Magnetic field.** The calculated map peaks at Gerasimovich (471 nT) and is strong at Reiner Gamma and Descartes, which are known magnetic places. Danuri's readings, about 100 km up, have a median of 0.64 nT against 0.39 nT from the calculated field at the same height, and follow it only loosely (correlation 0.31).
 - **Minerals.** We fill narrow vertical strips that jump away from the cells beside them (5.5% of the feldspar map), then blend each cell with its neighbors. Faint stripes remain.
 - **Water.** We drop everything beyond 80° latitude, where the readings sit on a constant floor. Cells with no reading stay blank.
 - **China's rock chemistry.** Averaged to NASA's two-degree areas, 88% of the titanium, 78% of the iron, 91% of the aluminum, 93% of the magnesium and 89% of the calcium values are within twice NASA's stated uncertainty. NASA's magnesium and calcium are noisy, so those two maps match only loosely in pattern (correlations 0.32 and 0.19). Against soil iron from 11 landing sites, the error (root mean square) is 1.7 wt% FeO. That is not an independent test, because the team fitted the map to returned samples.
 - **Iron layer.** China's iron map is shown in the panel but not averaged into the layer, because it starts from the same Kaguya photos as Japan's.
+
+## Checks on the newer layers
+
+- **Polar maps.** Permanent shadow sits 345 m (north) and 757 m (south) lower than the ground around it. Turned or mirrored versions of the maps do not do this, so the direction is right.
+- **Radiation.** We add up the energy spectra and set the scale from the first value in figure 4 of the data's notes. Our 2020 peak of 14.7 cGy a year then matches theirs.
+- **Crust.** The averages of the four models are 34, 35, 43 and 43 km, as the archive states.
+- **India's radar.** It lines up with NASA's to about 2 km (same-side brightness, correlation 0.30 against 0.15 or less when flipped). The two ratios do not follow each other (0.06), and the page says so.
+- **India's close-up.** We matched its shadows with NASA's photo (0.55 against 0.18 for the next best place) and moved it 16 m west and 15 m south.
+- **Boulders.** The authors say differences under 0.5% mean little, so the page says "under 0.5%" instead of a figure.
 
 ## Checks on the paths
 

@@ -2,8 +2,7 @@
 
 minerals  Japan    Kaguya Multiband Imager: plagioclase, olivine, two pyroxenes (USGS, 4 px/deg)
 gamma     Japan    Kaguya gamma-ray counts for ten elements (JAXA, 1 px/deg), used by the ranks step
-xray      India    Chandrayaan-2 CLASS X-ray line ratios, Mg/Si, Al/Si and Ca/Si (Zenodo 16726151), used by the ranks step
-ranks     three    Aluminum, magnesium and thorium as ranks, compared with NASA's Lunar Prospector
+ranks     three    Aluminum, magnesium and thorium as ranks, compared with NASA's Lunar Prospector. Run `more.py india` first, for Chandrayaan-2's ratios of magnesium and aluminum to silicon
 water     India    NASA's Moon Mineralogy Mapper on Chandrayaan-1: OH and H2O near the surface, near side only (USGS)
 magnet    Japan    Surface field from Kaguya and Lunar Prospector, spherical harmonics to degree 450 (Zenodo 13352680)
 korea     S Korea  Danuri magnetometer passes over five areas (Figshare 28031462). NO LICENCE STATED: ask before going public
@@ -73,20 +72,10 @@ def gamma():
     np.save(RAW / "gamma.npy", out); return dict(elements=ELS)
 
 
-def xray():
-    import zipfile, io, tifffile
-    z = zipfile.ZipFile(get("https://zenodo.org/api/records/16726151/files/maps.zip/content", "class.zip")); out, info = [], {}
-    for k in ("Mg_Si", "Al_Si", "CaKa_Si"):
-        a = tifffile.imread(io.BytesIO(z.read(f"maps/96s/{k}.tiff"))); a = (a[..., 0] if a.ndim == 3 and a.shape[-1] == 2 else a[0] if a.ndim == 3 else a).astype("f8"); a[(a >= 9998) | (a <= 0)] = np.nan
-        b = np.asarray(Image.fromarray(np.where(np.isfinite(a), a, 0).astype("f4")).resize((720, 360), Image.BOX)); w = np.asarray(Image.fromarray(np.isfinite(a).astype("f4")).resize((720, 360), Image.BOX)); g = np.where(w > .3, b / np.maximum(w, .01), np.nan)
-        info[k] = [round(float(x), 3) for x in np.nanpercentile(g, (1, 50, 99))] + [round(float(np.isfinite(g).mean()), 2)]; out.append(g)
-    np.save(RAW / "xray.npy", out); return info
-
-
 def ranks():
     """Aluminum, magnesium and thorium from three countries, each smoothed over about 250 km and turned into its rank on the Moon.
-    Counts (Japan) and line ratios (India) are not amounts, so only their order can be compared. Only maps whose order follows NASA's across the Moon (correlation above 0.5) are used, which leaves out calcium, titanium and India's magnesium (0.34)."""
-    t = np.loadtxt(ROOT / "raw/lpgrs_2deg.tab"); j = dict(zip(ELS, np.load(RAW / "gamma.npy"))); i = np.load(RAW / "xray.npy")
+    Counts (Japan) and weight ratios (India) are not amounts, so only their order can be compared. Only maps whose order follows NASA's across the Moon (correlation above 0.5) are used, which leaves out calcium and titanium."""
+    t = np.loadtxt(ROOT / "raw/lpgrs_2deg.tab"); j = dict(zip(ELS, np.load(RAW / "gamma.npy"))); i = np.kron(np.load(ROOT / "raw/more/class2.npy"), np.ones((4, 4)))
     la, lo = np.arange(89, -90, -2.), np.arange(-179, 180, 2.); y, x = (v.ravel() for v in np.meshgrid(np.radians(la), np.radians(lo), indexing="ij")); P = np.c_[np.cos(y) * np.cos(x), np.cos(y) * np.sin(x), np.sin(y)].astype("f4"); area = np.cos(y).astype("f4")
     def nasa(col):
         g = np.full((180, 360), np.nan)
@@ -98,7 +87,7 @@ def ranks():
         return o
     def share(v):  # percent of the Moon's mapped area that is lower
         ok = np.flatnonzero(np.isfinite(v)); s = ok[np.argsort(v[ok])]; o = np.full(v.size, np.nan); c = np.cumsum(area[s]); o[s] = (c - area[s] / 2) / c[-1] * 100; return o
-    maps = {"Al NASA": nasa(8), "Al Japan": j["Al"], "Al India": i[1], "Mg NASA": nasa(7), "Mg Japan": j["Mg"], "Th NASA": nasa(14), "Th Japan": j["Th"]}; r = {k: share(smooth(g)) for k, g in maps.items()}
+    maps = {"Al NASA": nasa(8), "Al Japan": j["Al"], "Al India": i[1], "Mg NASA": nasa(7), "Mg Japan": j["Mg"], "Th NASA": nasa(14), "Th Japan": j["Th"], "Mg India": i[0]}; r = {k: share(smooth(g)) for k, g in maps.items()}
     save8("ranks.png", np.vstack([np.where(np.isfinite(v), 1 + np.nan_to_num(v), 0).reshape(90, 180) for v in r.values()]))  # percent = byte - 1
     same = lambda a, b: round(float(np.corrcoef(*(v[np.isfinite(r[a]) & np.isfinite(r[b])] for v in (r[a], r[b])))[0, 1]), 2)
     return {f"{k} vs NASA": same(k, k[:2] + " NASA") for k in r if "NASA" not in k}
@@ -221,4 +210,4 @@ def rock():
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or "minerals gamma xray ranks water magnet korea deep rock".split(): t = time.time(); print(s, json.dumps(globals()[s]()), f"{time.time() - t:.0f} s", flush=True)
+    for s in sys.argv[1:] or "minerals gamma ranks water magnet korea deep rock".split(): t = time.time(); print(s, json.dumps(globals()[s]()), f"{time.time() - t:.0f} s", flush=True)

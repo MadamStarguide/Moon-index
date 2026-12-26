@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Moon Index</title>
-<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, temperature, iron, titanium, feldspar, water and magnetic field layers from NASA, Japanese, Chinese, Indian, South Korean and European missions, every Moon landing marked, the astronauts' footpaths and rover drives drawn on close-up photos, and a menu of named craters, ridges and seas. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
+<meta name="claude:search" content="An interactive 3D globe of the whole Moon with height, geology, boulder, radar, temperature, polar sunlight and shadow, iron, titanium, feldspar, water, gravity, crust and magnetic field layers from NASA, Japanese, Chinese, Indian, South Korean and European missions, every Moon landing and Apollo's moonquakes marked, radiation over time, the astronauts' footpaths and rover drives drawn on close-up photos, and a menu of named craters, ridges and seas. Click any spot to see its height, slope, day and night temperature and likely surface material, with settings to recreate it in a vacuum chamber. Dark instrument-panel look. A lunar globe, Moon map or lunar surface conditions explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -23,19 +23,35 @@
     <div class="top hud"><span class="brand">Moon view</span><span class="panel telem" id="telem"></span><span class="panel telem" id="sharp"></span></div>
     <div class="left hud panel" id="panel">
       <div class="grp" role="group" aria-label="Data layers"><div class="h">Color the Moon by</div>
-        <button class="tog" data-layer="height" aria-pressed="false">Height <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="temp" aria-pressed="false">Temperature <span class="tag m">measured</span></button>
-        <button class="tog" data-layer="iron" aria-pressed="false">Iron <span class="tag o">modeled</span></button>
-        <button class="tog" data-layer="titan" aria-pressed="false">Titanium <span class="tag o">modeled</span></button>
-        <button class="tog" data-layer="feld" aria-pressed="false">Feldspar <span class="tag o">modeled</span></button>
-        <button class="tog" data-layer="water" aria-pressed="false">Water <span class="tag o">modeled</span></button>
-        <button class="tog" data-layer="mag" aria-pressed="false">Magnetic field <span class="tag o">modeled</span></button>
-        <div id="key" hidden><canvas id="bar" width="180" height="8"></canvas><div class="lbl" id="ticks"></div><p id="keynote"></p></div>
+        <details name="layers" open><summary>The ground</summary>
+          <button class="tog" data-layer="height" aria-pressed="false">Height <span class="tag m">measured</span></button>
+          <button class="tog" data-layer="geology" aria-pressed="false">Geologic map <span class="tag e">estimated</span></button>
+          <button class="tog" data-layer="rocks" aria-pressed="false">Boulders <span class="tag o">modeled</span></button>
+          <button class="tog" data-layer="radar" aria-pressed="false">Radar echo <span class="tag m">measured</span></button>
+        </details>
+        <details name="layers"><summary>Heat and light</summary>
+          <button class="tog" data-layer="temp" aria-pressed="false">Temperature <span class="tag m">measured</span></button>
+          <button class="tog" data-layer="light" aria-pressed="false">Polar sunlight <span class="tag o">modeled</span></button>
+        </details>
+        <details name="layers"><summary>What it's made of</summary>
+          <button class="tog" data-layer="iron" aria-pressed="false">Iron <span class="tag o">modeled</span></button>
+          <button class="tog" data-layer="titan" aria-pressed="false">Titanium <span class="tag o">modeled</span></button>
+          <button class="tog" data-layer="feld" aria-pressed="false">Feldspar <span class="tag o">modeled</span></button>
+          <button class="tog" data-layer="water" aria-pressed="false">Water <span class="tag o">modeled</span></button>
+        </details>
+        <details name="layers"><summary>Inside the Moon</summary>
+          <button class="tog" data-layer="gravity" aria-pressed="false">Gravity <span class="tag m">measured</span></button>
+          <button class="tog" data-layer="crust" aria-pressed="false">Crust thickness <span class="tag o">modeled</span></button>
+          <button class="tog" data-layer="mag" aria-pressed="false">Magnetic field <span class="tag o">modeled</span></button>
+        </details>
+        <div id="key" hidden><canvas id="bar" width="180" height="8"></canvas><div class="lbl" id="ticks"></div><div id="swatch"></div><p id="keynote"></p></div>
       </div>
       <div class="grp" role="group" aria-label="Places"><div class="h">Places</div>
         <button class="tog" id="tSites" aria-pressed="true">Moon landings</button>
         <button class="tog" id="tTrail" aria-pressed="true">Paths and tracks <span class="tag o">modeled</span></button>
         <p id="trailnote">Where people walked and drove, and where robots drove. Zoom in to a landing. Dashed lines are <span class="tag e">estimated</span></p>
+        <button class="tog" id="tQuakes" aria-pressed="false">Moonquakes <span class="tag o">modeled</span></button>
+        <p id="quakenote" hidden>Orange dots are strong, shallow quakes from 1971 to 1976, and bigger dots were stronger. Rings are deep places that shake again and again. Faint rings are poorly placed.</p>
         <button class="tog" id="tNames" aria-pressed="true">Crater and ridge names</button>
         <label for="pickKind">Go to</label>
         <select id="pickKind" aria-label="Kind of place"></select>
@@ -50,6 +66,7 @@
       <div class="grp views" role="group" aria-label="Turn to"><button data-go="0,0">Near side</button><button data-go="0,180">Far side</button><button data-go="88,0">North</button><button data-go="-88,0">South</button></div>
     </div>
   </div>
+  <dialog id="picbox" aria-label="Rover photo"><img id="bigpic" alt=""><p id="picsay"></p><form method="dialog"><button>Close</button></form></dialog>
   <aside class="side" id="side" aria-label="Selected spot">
     <div class="shead"><div class="eyebrow">Selected spot</div><h2 id="where">…</h2>
       <form id="goto"><label>Lat <input id="iLat" inputmode="text" autocomplete="off"></label><label>Lon <input id="iLon" inputmode="text" autocomplete="off"></label><button>Go</button></form>
@@ -68,9 +85,9 @@
 <section>
   <h2>How sure is each number?</h2>
   <div class="trio">
-    <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, NASA's readings of iron, titanium, aluminum, magnesium and calcium, and South Korea's magnetic readings.</p></div>
-    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator. Iron averaged from NASA's measured map and Japan's, which is worked out from the color of the surface. China's rock chemistry, Japan's minerals, the water map and the magnetic field at the surface are also calculated from what an orbiter saw or felt. Footpaths and drives with solid lines were rebuilt by science teams from photos, film and radio logs.</p></div>
-    <div><span class="tag e">estimated</span><p>Our judgment from the measurements. Ground type and closest simulant. Drives with dashed lines, which we traced from printed maps or joined up between known stops. Check these against samples before you rely on them.</p></div>
+    <div><span class="tag m">measured</span><p>From an instrument at the Moon, gridded by its science team. Height, slope, temperature, photos, gravity, radar echoes, radiation, NASA's readings of iron, titanium, aluminum, magnesium and calcium, South Korea's magnetic readings, and what India's lander measured at its own site.</p></div>
+    <div><span class="tag o">modeled</span><p>Calculated from known physics. Sun angle and sunlight, for flat, level ground with the Sun over the equator, and sunlight at the poles from the shape of the hills. Boulders and soil, from how the ground cools at night. Crust thickness, from gravity and height. Where moonquakes started, from when each detector felt them. Iron averaged from NASA's measured map and Japan's, which is worked out from the color of the surface. China's rock chemistry, Japan's minerals, the water map and the magnetic field at the surface are also calculated from what an orbiter saw or felt. Footpaths and drives with solid lines were rebuilt by science teams from photos, film and radio logs.</p></div>
+    <div><span class="tag e">estimated</span><p>A judgment from the measurements. The geologic map is USGS's, and ground type and closest simulant are ours. Drives with dashed lines, which we traced from printed maps or joined up between known stops. Check these against samples before you rely on them.</p></div>
   </div>
 </section>
 
@@ -82,13 +99,20 @@
   <ul class="cav">
     <li>Height is averaged over about 4 km and slope is measured across about 4 km. A lander-sized patch can be much steeper or rougher.</li>
     <li>Temperatures are averages over cells about 15 km wide at the equator, from 2009 to 2015. Shadows, boulders and small craters inside a cell can be far hotter or colder. Near the poles, seasons are mixed together.</li>
-    <li>The photo sharpens as you zoom in, to about 25 to 56 cm per pixel at the six Apollo sites, about 1 m where robot rovers drove at Luna 17, Luna 21, Chang'e 3 and Chang'e 4, 100 m at other landing sites and well-studied places, and 667 m elsewhere. Beyond about 72° north and south you see NASA's height map shaded as if lit from the upper left, at up to 40 m per pixel, because real photos there are mostly shadow. Fine straight lines near the poles are gaps between the laser's tracks. Temperature and iron do not sharpen, because their instruments saw areas from 15 to 150 km wide.</li>
+    <li>The photo sharpens as you zoom in, to about 25 to 56 cm per pixel at the six Apollo sites, about 1 m where robot rovers drove at Luna 17, Luna 21, Chang'e 3, Chang'e 4 and Chandrayaan-3, 100 m at other landing sites and well-studied places, and 667 m elsewhere. Beyond about 72° north and south you see NASA's height map shaded as if lit from the upper left, at up to 40 m per pixel, because real photos there are mostly shadow. Fine straight lines near the poles are gaps between the laser's tracks. Temperature and iron do not sharpen, because their instruments saw areas from 15 to 150 km wide.</li>
     <li>Footpaths at Apollo 11, 12 and 14 line up with the trails in the photos to within a few meters. Near the Apollo 17 lander, the drives sit up to about 25 m from the tracks in the photo. The dashed Apollo 15 and 16 drives can be 50 to 100 m off between stops. Lines for the rover missions show only the driving, not the walking at each stop.</li>
     <li>Iron and titanium values with an uncertainty describe an area about 150 km across. The iron map is finer but still blurs sharp boundaries. Against 11 returned samples, its typical error is about 3 wt%.</li>
     <li>Ground type uses our own cut-offs on iron: under 8 wt% FeO is highlands, 8 to 13 is mixed, above 13 is mare.</li>
     <li>China's Chang'e-2 temperatures come from below the surface and NASA's from the surface itself, so we never average them. The temperature map shows NASA's readings, and uses China's only to estimate the hours NASA missed.</li>
     <li>Minerals and China's rock chemistry both start from the same photos by Japan's Kaguya, so they are not independent of each other. Some of those photos came from a faulty camera strip. We smoothed the worst of it, and faint stripes remain.</li>
     <li>The water map is blank on the far side, beyond 80° north and south, and where the instrument had no reading. It shows only the top layer of soil in daylight. It does not show ice in shadowed craters.</li>
+    <li>Boulders and soil stop at 60° north and south. The boulder map can't tell amounts under 0.5% apart, and steep slopes can look like firm soil.</li>
+    <li>Sunlight and shadow at the poles cover the last 15° at 480 m per pixel. A spot smaller than that can be lit or dark when the map says otherwise.</li>
+    <li>The geologic map is drawn for 1:5,000,000, so borders can be off by several kilometers. Its seven groups are ours, and the panel gives the USGS unit.</li>
+    <li>Radar flew over in strips, so gaps run north to south away from the poles. A high ratio can mean rocks, rough ground or, in permanent shadow, ice.</li>
+    <li>Moonquake positions can be off by 100 km or more. Apollo's four detectors were close together on the near side, so most quakes on the far side were never placed.</li>
+    <li>Radiation is one number for the whole Moon, because cosmic rays arrive about equally from all sides. The surface dose was measured once, by Chang'e 4 in 2019, when cosmic rays were close to their peak.</li>
+    <li>India's X-ray maps of magnesium and aluminum read higher than returned samples, so we show only their order. Soil packing away from Chandrayaan-3 is an average from three Apollo sites, not measured at your spot.</li>
     <li>The surface magnetic field is calculated from readings taken tens of kilometers up, so a small patch can be stronger or weaker. South Korea's readings cover five areas.</li>
   </ul>
 </section>
