@@ -6,9 +6,9 @@ const C = k => String(Math.round(k - 273.15)).replace('-', '−'), show = k => `
 /* ---- places: every IAU-named feature except lettered satellite craters, largest first ---- */
 let PLACES = [];
 const KINDS = [["crater", "Craters", "Crater"], ["ridge", "Ridges", "Wrinkle ridge"], ["mountain", "Mountains", "Mountain or range"], ["valley", "Valleys", "Valley"], ["rille", "Rilles (long, narrow channels)", "Rille"], ["sea", "Seas (dark plains)", "Sea, a dark lava plain"], ["small", "Lakes, bays, marshes and plains", ""],
- ["edge", "Cliffs and headlands", ""], ["chain", "Crater chains", "Crater chain"]];
+ ["edge", "Cliffs and headlands", ""], ["chain", "Crater chains", "Crater chain"], ["spot", "Spots you added", "Spot you added"]];
 const GROUP = { lake: "small", bay: "small", marsh: "small", plain: "small", cliff: "edge", headland: "edge" }, SAY = { lake: "Lake, a small dark plain", bay: "Bay, the edge of a dark plain", marsh: "Marsh, a small dark plain", plain: "Plain", cliff: "Cliff", headland: "Headland" };
-const kindOf = p => GROUP[p.kind] || p.kind, called = p => p.n === "Apollo" ? "Apollo crater" : p.n, ROUND = new Set(["crater", "sea", "lake", "bay", "marsh", "plain"]);
+const kindOf = p => GROUP[p.kind] || p.kind, called = p => p.n === "Apollo" ? "Apollo crater" : p.n, ROUND = new Set(["crater", "sea", "lake", "bay", "marsh", "plain", "spot"]);
 function csv(t) { const out = []; let row = [], v = "", q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c !== '"') v += c; else if (t[i + 1] === '"') { v += c; i++; } else q = false; } else if (c === '"') q = true; else if (c === ",") { row.push(v); v = ""; } else if (c === "\n") { row.push(v); out.push(row); row = []; v = ""; } else if (c !== "\r") v += c; } if (v || row.length) { row.push(v); out.push(row); } return out; }
 /* ---- every soft landing: NASA NSSDC table of lunar artifacts (LRO positions where the craft has been imaged) ----
    name, lat, east lon, date (UTC), country, crewed, outcome note, sample {kg, FeO wt% measured in a lab, note} */
