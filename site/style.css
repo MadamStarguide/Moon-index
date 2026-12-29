@@ -100,3 +100,14 @@ details{border-top:1px dashed var(--line);padding:6px 0}details:first-of-type{bo
 .pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.eye .pics button{padding:0;border-radius:4px;overflow:hidden;line-height:0;min-height:0}.pics button:first-child{grid-column:span 2;grid-row:span 2}.pics button:nth-child(n+6){grid-column:span 2}.pics button:nth-child(n+6) img{aspect-ratio:2}.pics img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 #picbox{border:1px solid var(--hi);border-radius:8px;background:#07111B;color:#EAF4FB;padding:12px;width:min(92vw,86vh,900px)}#picbox::backdrop{background:rgba(2,7,12,.8)}#picbox img{width:100%;max-height:76vh;object-fit:contain;display:block;border-radius:4px}#picbox p{font-size:13.5px;margin:10px 0}
 .shc{position:relative;margin:0;line-height:0}.shc img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:4px}.shc i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none}
+/* panel switches above the globe */
+.switches{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;padding:9px 14px;border-bottom:1px solid var(--line);background:#050D15;font:500 12.5px var(--fb);color:var(--muted)}
+.eye .switches label{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;white-space:nowrap}
+.eye .switches input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;min-height:0;margin:0;padding:0;border-radius:11px;border:1px solid var(--line);background:#1A2A38;position:relative;cursor:pointer;transition:background .15s,border-color .15s}
+.eye .switches input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8CA4B6;transition:transform .15s,background .15s}
+.eye .switches input[type=checkbox]:checked{background:rgba(79,209,255,.3);border-color:var(--cy)}
+.eye .switches input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--cy)}
+.eye .switches input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.eye.no-left #panel{display:none}
+.eye.no-right{grid-template-columns:minmax(0,1fr)}
+.eye.no-right #side{display:none}

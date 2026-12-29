@@ -14,6 +14,10 @@
 </header>
 
 <section class="eye" aria-label="Moon explorer">
+  <div class="switches" role="group" aria-label="Panels">
+    <label><input type="checkbox" role="switch" id="tLeft" checked> Controls on the left</label>
+    <label><input type="checkbox" role="switch" id="tRight" checked> Spot panel on the right</label>
+  </div>
   <div class="stage" id="stage">
     <canvas id="gl" tabindex="0" aria-label="3D Moon. Drag or use the arrow keys to turn, scroll, pinch or plus and minus to zoom, click a spot to read it."></canvas>
     <canvas id="trail" aria-hidden="true"></canvas>

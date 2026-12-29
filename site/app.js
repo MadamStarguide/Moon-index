@@ -649,6 +649,11 @@ $("body").addEventListener("click", e => { if (!e.target.closest("[data-quakes]"
 for (const [i, k] of [["tSites", "sites"], ["tPhoto", "photo"], ["tSun", "sun"], ["tRelief", "relief"], ["tNames", "names"], ["tTrail", "trail"], ["tQuakes", "quakes"]]) $(i).onclick = () => toggle(i, k);
 for (const k in NATION) { const d = document.createElement("span"), i = document.createElement("i"); i.style.background = NATION[k][1]; d.append(i, NATION[k][0]); $("nations").append(d); }
 for (const [k, t] of [["landing", "Moon landings"], ...KINDS]) $("pickKind").append(new Option(t, k));
+/* the two switches: hide the controls on the left or the spot panel on the right, and remember the choice */
+let PANELS = {}; try { PANELS = JSON.parse(localStorage.moonPanels || "{}"); } catch {}
+const showPanels = () => { const e = document.querySelector(".eye"); e.classList.toggle("no-left", PANELS.left === false); e.classList.toggle("no-right", PANELS.right === false); $("tLeft").checked = PANELS.left !== false; $("tRight").checked = PANELS.right !== false; };
+for (const [i, k] of [["tLeft", "left"], ["tRight", "right"]]) $(i).onchange = e => { PANELS[k] = e.target.checked; try { localStorage.moonPanels = JSON.stringify(PANELS); } catch {} showPanels(); };
+showPanels();
 function fill(k) {
   const el = $("pickName"); if (el.dataset.k === k) return; el.dataset.k = k; $("pickKind").value = k;
   const g = (label, list) => { const o = document.createElement("optgroup"); o.label = label; o.append(...list); return o; }, kids = [new Option("Choose one…", "")];
